@@ -1,0 +1,2299 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#000000">
+<title>乱流工作室 · LUAN LIU STUDIO</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23000000'/><text x='50%' y='56%' font-size='62' font-family='sans-serif' font-weight='900' fill='%23ffffff' text-anchor='middle' dominant-baseline='middle'>L</text></svg>">
+<style>
+  :root {
+    --bg: #000000; --surface: #0c0c0e; --surface-2: #141417;
+    --border: rgba(255,255,255,0.10); --border-strong: rgba(255,255,255,0.28);
+    --text: #fff; --text-dim: #8e8e93; --text-mid: #c7c7cc; --pink: #ff375f;
+    --warn: #ff9f0a; --danger: #ff453a; --ok: #34c759;
+    --nav-bg: rgba(12,12,14,0.72);
+  }
+  html[data-theme="light"] {
+    --bg: #f5f5f7; --surface: #ffffff; --surface-2: #f0f0f2;
+    --border: rgba(0,0,0,0.10); --border-strong: rgba(0,0,0,0.28);
+    --text: #111; --text-dim: #6e6e73; --text-mid: #3a3a3c; --pink: #ff375f;
+    --warn: #c76a00; --danger: #d70015; --ok: #248a3d;
+    --nav-bg: rgba(255,255,255,0.72);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  html, body { min-height: 100%; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, "SF Pro Display", "PingFang SC", "Microsoft YaHei", sans-serif;
+    line-height: 1.6; overflow-x: hidden; position: relative;
+    user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent; -webkit-font-smoothing: antialiased;
+    transition: background .3s ease, color .3s ease;
+  }
+  img, a { -webkit-user-drag: none; user-drag: none; }
+  .bg-layer { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+  .bg-glow-1 { position: absolute; top: -30%; left: 30%; width: 60vw; height: 60vh; background: radial-gradient(ellipse at center, rgba(255,55,95,0.10) 0%, transparent 65%); filter: blur(70px); }
+  .bg-glow-2 { position: absolute; bottom: -20%; right: 10%; width: 55vw; height: 55vh; background: radial-gradient(ellipse at center, rgba(56,225,255,0.08) 0%, transparent 65%); filter: blur(70px); }
+  .bg-noise { position: absolute; inset: 0; opacity: 0.035; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+  /* 水印 */
+  #watermark-layer { position: fixed; inset: 0; z-index: 5; pointer-events: none; display: none; overflow: hidden; }
+  #watermark-layer.active { display: block; }
+  .wm-item { position: absolute; font-size: 13px; color: rgba(255,255,255,0.06); white-space: nowrap; transform: rotate(-28deg); font-weight: 600; letter-spacing: 1px; }
+  html[data-theme="light"] .wm-item { color: rgba(0,0,0,0.06); }
+
+  /* 隐私模糊 */
+  body.privacy-blur main,
+  body.privacy-blur .nav-wrap,
+  body.privacy-blur .bottom-nav,
+  body.privacy-blur footer { filter: blur(14px); transition: filter .15s ease; }
+
+  /* 调试遮罩 */
+  #debug-mask { position: fixed; inset: 0; z-index: 999998; background: rgba(0,0,0,0.92); display: none; align-items: center; justify-content: center; text-align: center; padding: 24px; color: #fff; font-size: 16px; line-height: 1.8; }
+  #debug-mask.show { display: flex; }
+  #debug-mask strong { display: block; font-size: 22px; margin-bottom: 10px; color: var(--danger); }
+
+  /* 禁止嵌入遮罩 */
+  #frame-mask { position: fixed; inset: 0; z-index: 999999; background: #000; color: #fff; display: none; align-items: center; justify-content: center; text-align: center; padding: 24px; font-size: 18px; font-weight: 700; }
+  #frame-mask.show { display: flex; }
+
+  /* 开场页 */
+  #intro-screen { position: fixed; inset: 0; z-index: 99998; background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; transition: opacity .6s ease, visibility .6s ease; }
+  #intro-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+  .intro-glow-1 { position: absolute; top: 30%; left: 50%; transform: translate(-50%,-50%); width: 70vw; height: 70vh; background: radial-gradient(ellipse at center, rgba(255,55,95,0.14) 0%, transparent 62%); filter: blur(80px); }
+  .intro-glow-2 { position: absolute; bottom: -10%; right: -10%; width: 50vw; height: 50vh; background: radial-gradient(ellipse at center, rgba(56,225,255,0.08) 0%, transparent 65%); filter: blur(80px); }
+  .intro-logo-wrap { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; margin-bottom: 64px; transition: opacity .5s ease, transform .5s ease; }
+  .intro-logo-circle { width: 180px; height: 180px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #1a1a1e 0%, #0c0c0e 60%, #08080a 100%); border: 1px solid var(--border-strong); display: grid; place-items: center; position: relative; box-shadow: 0 0 0 1px rgba(255,255,255,0.04), 0 20px 60px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.08), 0 0 80px rgba(255,55,95,0.12); animation: logoFloat 5s ease-in-out infinite; }
+  @keyframes logoFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+  .intro-logo-circle::before { content: ""; position: absolute; inset: -1px; border-radius: 50%; background: conic-gradient(from 180deg, transparent 0deg, rgba(255,55,95,0.35) 90deg, transparent 180deg, rgba(56,225,255,0.25) 270deg, transparent 360deg); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; padding: 1px; animation: ringSpin 8s linear infinite; }
+  @keyframes ringSpin { to { transform: rotate(360deg); } }
+  .intro-logo-letter { font-size: 76px; font-weight: 900; letter-spacing: -2px; background: linear-gradient(180deg,#fff,#c7c7cc); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: 0 0 40px rgba(255,255,255,0.15); }
+  .intro-logo-ring { position: absolute; width: 220px; height: 220px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.06); }
+  .intro-logo-ring::before { content: ""; position: absolute; top: -3px; left: 50%; transform: translateX(-50%); width: 6px; height: 6px; border-radius: 50%; background: var(--pink); box-shadow: 0 0 12px var(--pink); }
+  .intro-studio-name { margin-top: 28px; font-size: 22px; font-weight: 700; letter-spacing: 2px; }
+  .intro-studio-sub { margin-top: 6px; font-size: 11px; color: var(--text-dim); letter-spacing: 4px; text-transform: uppercase; }
+  .slider-wrap { position: relative; z-index: 1; width: 280px; height: 60px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); box-shadow: inset 0 2px 10px rgba(0,0,0,0.6); display: flex; align-items: center; overflow: hidden; touch-action: none; transition: opacity .5s ease, transform .5s ease; }
+  .slider-fill { position: absolute; top: 0; left: 0; bottom: 0; width: 60px; border-radius: 999px; background: linear-gradient(90deg, rgba(255,55,95,0.35), rgba(255,55,95,0.15)); pointer-events: none; }
+  .slider-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; color: var(--text-dim); letter-spacing: 2px; pointer-events: none; padding-left: 24px; }
+  .slider-thumb { position: relative; z-index: 2; width: 52px; height: 52px; margin-left: 4px; border-radius: 50%; background: linear-gradient(180deg,#fff,#e5e5ea); display: grid; place-items: center; cursor: grab; box-shadow: 0 4px 16px rgba(0,0,0,0.5), 0 0 24px rgba(255,55,95,0.25); touch-action: none; }
+  .slider-thumb svg { width: 20px; height: 20px; color: #000; }
+  .slider-hint { margin-top: 20px; font-size: 11px; color: var(--text-dim); letter-spacing: 2px; position: relative; z-index: 1; transition: opacity .5s ease; }
+  .intro-fade { opacity: 0 !important; transform: scale(0.98); }
+  .intro-opening { position: absolute; inset: 0; z-index: 10; background: #000; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity .5s ease; }
+  .intro-opening.show { opacity: 1; }
+  .intro-opening-text { font-size: 16px; color: var(--text-mid); letter-spacing: 4px; animation: pulseText 1.2s ease-in-out infinite; }
+  @keyframes pulseText { 0%,100%{opacity:.4} 50%{opacity:1} }
+
+  /* 登录页 */
+  #login-screen { position: fixed; inset: 0; z-index: 99997; background: var(--bg); display: none; flex-direction: column; align-items: center; justify-content: center; transition: opacity .5s ease, visibility .5s ease; }
+  #login-screen.active { display: flex; }
+  #login-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+  .login-card { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 340px; padding: 0 24px; }
+  .login-title { font-size: 24px; font-weight: 700; letter-spacing: 1px; margin-bottom: 6px; }
+  .login-sub { font-size: 13px; color: var(--text-dim); margin-bottom: 28px; }
+  .login-input { width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px; color: var(--text); font-size: 15px; outline: none; margin-bottom: 12px; font-family: inherit; }
+  .login-input::placeholder { color: var(--text-dim); }
+  .login-input:focus { border-color: var(--border-strong); box-shadow: 0 0 0 4px rgba(255,255,255,0.05); }
+  .login-error { color: var(--pink); font-size: 13px; min-height: 20px; margin-bottom: 12px; text-align: center; }
+  .login-btn { width: 100%; padding: 14px; border-radius: 999px; font-size: 15px; font-weight: 700; color: #000; background: #fff; border: none; cursor: pointer; font-family: inherit; }
+  .login-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .login-back { margin-top: 18px; font-size: 13px; color: var(--text-dim); cursor: pointer; padding: 4px 12px; }
+  .login-guest { margin-top: 10px; font-size: 13px; color: var(--pink); cursor: pointer; padding: 4px 12px; }
+  .login-remember { display: flex; align-items: center; gap: 8px; width: 100%; margin: -4px 0 14px; font-size: 13px; color: var(--text-mid); cursor: pointer; }
+  .login-remember input { width: 16px; height: 16px; accent-color: #ff375f; }
+  .login-remember span { color: var(--text-dim); }
+
+  /* 导航 */
+  .nav-wrap { position: fixed; top: 16px; left: 0; right: 0; z-index: 100; display: flex; justify-content: center; padding: 0 16px; }
+  .nav { display: flex; align-items: center; gap: 6px; padding: 8px 10px; background: var(--nav-bg); border: 1px solid var(--border); border-radius: 999px; backdrop-filter: blur(18px); box-shadow: 0 8px 32px rgba(0,0,0,0.5); }
+  .nav-logo { display: flex; align-items: center; gap: 8px; padding: 7px 16px 7px 12px; border-radius: 999px; background: rgba(128,128,128,0.12); font-size: 14px; font-weight: 700; cursor: pointer; }
+  .nav-logo .mark { width: 22px; height: 22px; border-radius: 7px; background: var(--text); color: var(--bg); display: grid; place-items: center; font-size: 13px; font-weight: 900; }
+  .nav-link { padding: 8px 16px; border-radius: 999px; font-size: 13px; color: var(--text-mid); cursor: pointer; }
+  .nav-link:hover { color: var(--text); background: rgba(128,128,128,0.12); }
+  .nav-theme { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border); background: transparent; color: var(--text-mid); cursor: pointer; display: grid; place-items: center; font-size: 15px; }
+  .nav-theme:hover { color: var(--text); border-color: var(--border-strong); }
+
+  /* 公告 + 到期提醒 */
+  #notice-bar { display: none; margin-bottom: 24px; background: rgba(255, 159, 10, 0.08); border: 1px solid rgba(255, 159, 10, 0.28); border-radius: 14px; padding: 12px 16px; font-size: 13px; color: #ffd699; line-height: 1.7; }
+  html[data-theme="light"] #notice-bar { color: #8a4b00; }
+  #notice-bar.active { display: block; }
+  #notice-bar .notice-title { font-weight: 700; color: #ff9f0a; margin-bottom: 4px; }
+  #expire-banner { display: none; margin-bottom: 20px; background: rgba(255,159,10,0.10); border: 1px solid rgba(255,159,10,0.30); border-radius: 14px; padding: 12px 16px; font-size: 13px; color: var(--warn); align-items: center; gap: 12px; flex-wrap: wrap; }
+  #expire-banner.active { display: flex; }
+  #expire-banner .ex-btn { margin-left: auto; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--warn); background: transparent; color: var(--warn); font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit; }
+  #expire-banner.danger { background: rgba(255,69,58,0.10); border-color: rgba(255,69,58,0.35); color: var(--danger); }
+  #expire-banner.danger .ex-btn { border-color: var(--danger); color: var(--danger); }
+
+  /* 主内容 */
+  main { position: relative; z-index: 1; max-width: 1080px; margin: 0 auto; padding: 140px 24px 80px; }
+  .view { display: none; } .view.active { display: block; animation: viewIn .3s ease; }
+  @keyframes viewIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+  .hero { display: flex; flex-direction: column; align-items: flex-start; margin-bottom: 36px; }
+  .hero-eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); font-size: 12px; color: var(--text-dim); margin-bottom: 24px; }
+  .hero-eyebrow .dot { width: 6px; height: 6px; border-radius: 50%; background: #34c759; box-shadow: 0 0 8px #34c759; }
+  .hero h1 { font-size: clamp(32px, 5.5vw, 56px); font-weight: 700; letter-spacing: -1.5px; line-height: 1.1; margin-bottom: 18px; }
+  .hero h1 .grad { background: linear-gradient(90deg,#fff 0%,#ff375f 50%,#8af2ff 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  html[data-theme="light"] .hero h1 .grad { background: linear-gradient(90deg,#111 0%,#ff375f 50%,#0a84ff 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero p { font-size: 16px; color: var(--text-dim); max-width: 560px; }
+
+  .user-bar { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); font-size: 12px; color: var(--text-mid); margin-bottom: 24px; flex-wrap: wrap; }
+  .user-bar .dot { width: 6px; height: 6px; border-radius: 50%; background: #34c759; }
+  .user-bar .u-email { cursor: pointer; }
+  #user-countdown { font-weight: 600; }
+  #user-countdown.warn { color: var(--warn); }
+  #user-countdown.danger { color: var(--danger); }
+
+  .install-row { margin-bottom: 24px; }
+  .install-btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 999px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); font-size: 14px; font-weight: 600; font-family: inherit; cursor: pointer; transition: all .2s ease; }
+  .install-btn:hover { background: var(--surface-2); border-color: var(--text); transform: translateY(-1px); }
+  .install-btn .install-ic { width: 18px; height: 18px; display: grid; place-items: center; }
+  .install-btn .install-ic svg { width: 18px; height: 18px; }
+  .install-btn.installed { opacity: 0.6; cursor: default; border-color: var(--border); }
+  .install-steps { text-align: left; display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+  .install-step { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: var(--text-mid); line-height: 1.6; }
+  .install-step .n { flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%; background: rgba(128,128,128,0.15); display: grid; place-items: center; font-size: 11px; font-weight: 700; color: var(--text-dim); }
+
+  .toolbar { display: flex; gap: 10px; margin-bottom: 24px; flex-wrap: wrap; align-items: center; }
+  .search-box { flex: 1; min-width: 200px; display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 10px 16px; }
+  .search-box input { flex: 1; background: transparent; border: none; outline: none; color: var(--text); font-size: 14px; font-family: inherit; }
+  .search-box input::placeholder { color: var(--text-dim); }
+  .search-box .s-icon { color: var(--text-dim); width: 16px; height: 16px; display: grid; place-items: center; }
+  .search-box .s-icon svg { width: 16px; height: 16px; }
+  .filter-chips { display: flex; gap: 8px; }
+  .filter-chip { padding: 8px 16px; border-radius: 999px; font-size: 13px; color: var(--text-mid); background: var(--surface); border: 1px solid var(--border); cursor: pointer; white-space: nowrap; }
+  .filter-chip.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+  .section-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 24px; }
+  .section-head h2 { font-size: 21px; font-weight: 700; }
+  .section-head span { font-size: 13px; color: var(--text-dim); }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
+  .card { position: relative; display: flex; flex-direction: column; padding: 26px; background: var(--surface); border: 1px solid var(--border); border-radius: 22px; text-decoration: none; color: var(--text); transition: all .28s cubic-bezier(0.2,0.8,0.2,1); overflow: hidden; cursor: pointer; }
+  .card::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 50% 0%, var(--accent-glow), transparent 65%); opacity: 0; transition: opacity .28s; }
+  .card:hover { border-color: var(--border-strong); background: var(--surface-2); transform: translateY(-4px); box-shadow: 0 16px 48px rgba(0,0,0,0.6); }
+  
+  .card:hover::before { opacity: 1; }
+  .card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; position: relative; }
+  .card-icon { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; background: rgba(128,128,128,0.12); border: 1px solid var(--border); color: var(--text); }
+  .card-icon svg { width: 22px; height: 22px; }
+  .card-tag { font-size: 11px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--accent); color: var(--accent); background: var(--accent-bg); }
+  .card h3 { font-size: 18px; font-weight: 700; margin-bottom: 6px; position: relative; }
+  .card p { font-size: 13px; color: var(--text-dim); position: relative; }
+  .card-arrow { margin-top: 18px; font-size: 13px; color: var(--text-dim); position: relative; transition: all .2s; }
+  .card:hover .card-arrow { color: var(--accent); }
+  .card-price { margin-top: 12px; font-size: 18px; font-weight: 800; color: var(--text); position: relative; }
+  .card-price small { font-size: 12px; font-weight: 500; color: var(--text-dim); margin-left: 4px; }
+
+  .card.locked { opacity: 0.55; cursor: pointer; }
+  .card.locked:hover { transform: none; border-color: var(--border); background: var(--surface); box-shadow: none; }
+  .card.locked::before { display: none; }
+  .card.locked .card-tag { color: var(--text-dim); border-color: var(--border); background: rgba(128,128,128,0.06); }
+  .card.locked .card-icon { opacity: 0.6; }
+  .card.locked .card-arrow { color: var(--text-dim); }
+  .card-lock-badge { position: absolute; top: 20px; right: 20px; font-size: 11px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-dim); background: rgba(0,0,0,0.4); z-index: 2; }
+
+  .card[data-c="roblox"] { --accent: #ff375f; --accent-glow: rgba(255,55,95,0.12); --accent-bg: rgba(255,55,95,0.08); }
+  .card[data-c="sign"]   { --accent: #38e1ff; --accent-glow: rgba(56,225,255,0.10); --accent-bg: rgba(56,225,255,0.08); }
+  .card[data-c="check"]  { --accent: #34c759; --accent-glow: rgba(52,199,89,0.10); --accent-bg: rgba(52,199,89,0.08); }
+  .card[data-c="mdm"]    { --accent: #b49cff; --accent-glow: rgba(180,156,255,0.10); --accent-bg: rgba(180,156,255,0.08); }
+  .card[data-c="wechat"] { --accent: #4cd964; --accent-glow: rgba(76,217,100,0.10); --accent-bg: rgba(76,217,100,0.08); }
+  .card[data-c="blox"]   { --accent: #ff9f0a; --accent-glow: rgba(255,159,10,0.10); --accent-bg: rgba(255,159,10,0.08); }
+
+  /* 弹窗 */
+  .modal-mask { position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,0.6); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 24px; }
+  .modal-mask.show { display: flex; }
+  .modal { width: 100%; max-width: 380px; background: var(--surface); border: 1px solid var(--border); border-radius: 24px; padding: 28px; text-align: center; }
+  .modal-icon { width: 48px; height: 48px; margin: 0 auto 14px; display: grid; place-items: center; color: var(--text); }
+  .modal-icon svg { width: 40px; height: 40px; }
+  .modal-title { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+  .modal-desc { font-size: 14px; color: var(--text-dim); margin-bottom: 22px; line-height: 1.7; white-space: pre-line; }
+  .modal-actions { display: flex; gap: 12px; }
+  .modal-btn { flex: 1; padding: 13px; border-radius: 999px; font-size: 14px; font-weight: 600; cursor: pointer; border: 1px solid var(--border); background: transparent; color: var(--text-mid); }
+  .modal-btn.primary { background: var(--text); color: var(--bg); border: none; }
+
+  /* 个人主页 */
+  .profile-wrap { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .profile-head { display: flex; flex-direction: column; align-items: center; margin-bottom: 30px; }
+  .profile-avatar { width: 96px; height: 96px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #1a1a1e, #0c0c0e 60%, #08080a); border: 1px solid var(--border-strong); display: grid; place-items: center; font-size: 38px; font-weight: 900; letter-spacing: -1px; color: #fff; box-shadow: 0 0 0 1px rgba(255,255,255,0.04), 0 16px 40px rgba(0,0,0,0.6), 0 0 60px rgba(255,55,95,0.12); margin-bottom: 18px; }
+  .profile-name { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; }
+  .profile-sub { font-size: 13px; color: var(--text-dim); margin-top: 4px; }
+  .profile-badge { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; padding: 6px 14px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); font-size: 12px; color: var(--text-mid); }
+  .profile-badge .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+  .info-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; width: 100%; margin-bottom: 28px; }
+  .info-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 18px 20px; text-align: left; }
+  .info-label { font-size: 12px; color: var(--text-dim); margin-bottom: 6px; }
+  .info-value { font-size: 16px; font-weight: 600; color: var(--text); word-break: break-all; }
+  .info-value.warn { color: var(--warn); }
+  .info-value.danger { color: var(--danger); }
+  .info-value.ok { color: var(--ok); }
+  .profile-section-title { font-size: 16px; font-weight: 700; margin: 30px 0 14px; text-align: left; width: 100%; }
+  .perm-list { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-start; width: 100%; }
+  .perm-chip { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); font-size: 13px; color: var(--text-mid); }
+  .perm-chip .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); }
+  .perm-chip.off { opacity: 0.45; }
+  .perm-chip.off .dot { background: var(--text-dim); }
+  .recent-list { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+  .recent-item { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; font-size: 13px; color: var(--text-mid); cursor: pointer; }
+  .recent-item:hover { border-color: var(--border-strong); color: var(--text); }
+  .recent-item .r-left { display: inline-flex; align-items: center; gap: 8px; }
+  .recent-item .r-left svg { width: 16px; height: 16px; }
+  .recent-time { font-size: 11px; color: var(--text-dim); }
+  .action-row { display: flex; gap: 12px; margin-top: 34px; width: 100%; }
+  .action-btn { flex: 1; padding: 14px; border-radius: 999px; font-size: 14px; font-weight: 600; cursor: pointer; border: 1px solid var(--border); background: var(--surface); color: var(--text-mid); text-align: center; text-decoration: none; }
+  .action-btn:hover { border-color: var(--border-strong); color: var(--text); }
+  .action-btn.primary { background: var(--text); color: var(--bg); border: none; }
+
+  /* 子页 */
+  .subpage { max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .back-btn { align-self: flex-start; display: inline-flex; align-items: center; gap: 5px; margin-bottom: 28px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); font-size: 13px; color: var(--text-dim); cursor: pointer; }
+  .sub-title { font-size: 28px; font-weight: 700; margin-bottom: 6px; }
+  .sub-title .accent { color: var(--sub-accent, var(--text)); }
+  .sub-tag { display: inline-block; font-size: 12px; color: var(--text-mid); border: 1px solid var(--border); background: var(--surface); padding: 4px 14px; border-radius: 999px; margin-bottom: 20px; }
+  .sub-price { display: inline-flex; align-items: baseline; gap: 6px; padding: 8px 18px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border-strong); font-size: 18px; font-weight: 800; margin-bottom: 28px; }
+  .sub-price small { font-size: 12px; font-weight: 500; color: var(--text-dim); }
+  .system-buttons { display: flex; gap: 16px; justify-content: center; width: 100%; max-width: 460px; }
+  .system-btn { flex: 1; padding: 30px 18px; border-radius: 20px; cursor: pointer; background: var(--surface); border: 1px solid var(--border); display: flex; flex-direction: column; align-items: center; gap: 12px; transition: all .25s cubic-bezier(0.2,0.8,0.2,1); color: var(--text); }
+  .system-btn:hover { border-color: var(--border-strong); background: var(--surface-2); transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,0,0,0.6); }
+  .sys-icon { width: 38px; height: 38px; display: grid; place-items: center; color: var(--text); }
+  .sys-icon svg { width: 36px; height: 36px; }
+  .sys-name { font-size: 15px; font-weight: 600; }
+  .page-section { display: none; width: 100%; flex-direction: column; align-items: center; }
+  .page-section.active { display: flex; animation: viewIn .3s ease; }
+  .direct-install-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; max-width: 320px; padding: 17px; border-radius: 999px; background: var(--text); color: var(--bg); font-size: 16px; font-weight: 700; text-decoration: none; margin-bottom: 22px; }
+  .divider { width: 100%; text-align: center; position: relative; margin-bottom: 24px; }
+  .divider::before { content: ""; position: absolute; top: 50%; left: 0; right: 0; height: 1px; background: var(--border); }
+  .divider span { position: relative; background: var(--bg); padding: 0 14px; font-size: 12px; color: var(--text-dim); }
+  .manual-download-box { width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 22px; margin-bottom: 26px; display: flex; flex-direction: column; gap: 12px; text-align: left; }
+  .manual-title { font-size: 15px; font-weight: 600; color: var(--text-mid); padding-left: 4px; }
+  .step { display: flex; align-items: center; gap: 14px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; }
+  .step-num { flex-shrink: 0; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 13px; color: var(--text-dim); background: rgba(128,128,128,0.12); }
+  .step-text { flex: 1; } .step-label { font-size: 14px; font-weight: 600; } .step-sub { font-size: 12px; color: var(--text-dim); }
+  .btn-dl { flex-shrink: 0; padding: 8px 20px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--bg); background: var(--text); border: none; cursor: pointer; text-decoration: none; }
+  .guide { width: 100%; text-align: left; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 24px; margin-bottom: 20px; }
+  .guide-title { font-size: 15px; font-weight: 600; color: var(--text-mid); margin-bottom: 18px; padding-left: 4px; }
+  .guide p { font-size: 14px; color: var(--text-mid); margin-bottom: 16px; }
+  .guide ol { list-style: none; counter-reset: gs; display: flex; flex-direction: column; gap: 14px; }
+  .guide ol li { counter-increment: gs; position: relative; padding-left: 34px; font-size: 14px; color: var(--text-mid); line-height: 1.7; }
+  .guide ol li::before { content: counter(gs); position: absolute; left: 0; top: 2px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 700; color: var(--text-dim); background: rgba(128,128,128,0.12); }
+  .hl { color: var(--text); font-weight: 600; }
+  .warning-box { background: rgba(255,159,10,0.08); border: 1px solid rgba(255,159,10,0.25); border-radius: 12px; padding: 14px 16px; margin-top: 20px; color: #ffd699; font-size: 13px; text-align: left; }
+  html[data-theme="light"] .warning-box { color: #8a4b00; }
+  .warning-box strong { color: #ff9f0a; display: block; margin-bottom: 4px; }
+
+  /* 教程步骤勾选 */
+  .guide ol li.step-check { padding-left: 58px; cursor: pointer; }
+  .guide ol li.step-check::before { content: counter(gs); left: 26px; }
+  .guide ol li.step-check .chk { position: absolute; left: 0; top: 2px; width: 20px; height: 20px; border-radius: 6px; border: 1px solid var(--border-strong); display: grid; place-items: center; font-size: 12px; color: transparent; background: var(--surface-2); transition: all .15s; }
+  .guide ol li.step-check.done .chk { background: var(--text); border-color: var(--text); color: var(--bg); }
+  .guide ol li.step-check.done { color: var(--text-dim); text-decoration: line-through; text-decoration-color: rgba(128,128,128,0.3); }
+  .progress-wrap { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+  .progress-bar { flex: 1; height: 6px; border-radius: 999px; background: rgba(128,128,128,0.15); overflow: hidden; }
+  .progress-bar > i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg,#ff375f,#8af2ff); border-radius: 999px; transition: width .3s ease; }
+  .progress-text { font-size: 12px; color: var(--text-dim); flex-shrink: 0; }
+
+  .terms-card { width: 100%; text-align: left; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 24px; margin-bottom: 20px; }
+  .terms-title { font-size: 16px; font-weight: 700; color: var(--text-mid); margin-bottom: 16px; }
+  .terms-list { list-style: none; counter-reset: ts; display: flex; flex-direction: column; gap: 14px; margin-bottom: 22px; }
+  .terms-list li { counter-increment: ts; position: relative; padding-left: 34px; font-size: 14px; color: var(--text-mid); line-height: 1.7; }
+  .terms-list li::before { content: counter(ts); position: absolute; left: 0; top: 2px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 700; color: var(--text-dim); background: rgba(128,128,128,0.12); }
+  .terms-actions { display: flex; gap: 12px; }
+  .terms-btn { flex: 1; padding: 13px; border-radius: 999px; font-size: 14px; font-weight: 600; cursor: pointer; border: 1px solid var(--border); background: transparent; color: var(--text-mid); }
+  .terms-btn.agree { color: var(--bg); background: var(--text); border: none; }
+  .terms-btn.disagree { color: var(--text-dim); }
+  .terms-msg { font-size: 12px; color: #ff453a; height: 18px; margin-top: 10px; }
+
+  .opt-select { width: 100%; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; color: var(--text); font-size: 13px; outline: none; }
+  .copy-btn { width: 100%; padding: 15px; border-radius: 999px; font-size: 15px; font-weight: 700; color: var(--bg); background: var(--text); border: none; cursor: pointer; margin-top: 16px; }
+  .copy-hint { font-size: 13px; color: var(--text-dim); margin-top: 12px; }
+
+  /* FAQ 折叠 */
+  .faq-wrap { width: 100%; text-align: left; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 20px 24px; margin-bottom: 20px; }
+  .faq-title { font-size: 15px; font-weight: 600; color: var(--text-mid); margin-bottom: 14px; padding-left: 4px; }
+  .faq-item { border-top: 1px solid var(--border); }
+  .faq-item:first-of-type { border-top: none; }
+  .faq-item summary { list-style: none; cursor: pointer; padding: 12px 0; font-size: 14px; color: var(--text-mid); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .faq-item summary::-webkit-details-marker { display: none; }
+  .faq-item summary::after { content: "+"; font-size: 16px; color: var(--text-dim); flex-shrink: 0; }
+  .faq-item[open] summary::after { content: "−"; color: var(--text); }
+  .faq-item summary:hover { color: var(--text); }
+  .faq-answer { font-size: 13px; color: var(--text-dim); padding: 0 0 14px; line-height: 1.75; }
+
+  /* 更新日志 */
+  .changelog { width: 100%; text-align: left; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 20px 24px; margin-bottom: 20px; }
+  .changelog-title { font-size: 15px; font-weight: 600; color: var(--text-mid); margin-bottom: 14px; padding-left: 4px; }
+  .log-item { display: flex; gap: 12px; font-size: 13px; color: var(--text-dim); padding: 6px 0; }
+  .log-date { flex-shrink: 0; width: 78px; color: var(--text-mid); font-weight: 600; }
+  .log-text { flex: 1; color: var(--text-dim); line-height: 1.65; }
+
+  /* 相关服务推荐 */
+  .related { width: 100%; text-align: left; margin-bottom: 20px; }
+  .related-title { font-size: 15px; font-weight: 600; color: var(--text-mid); margin-bottom: 12px; padding-left: 4px; }
+  .related-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+  .related-card { display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; cursor: pointer; transition: all .2s; }
+  .related-card:hover { border-color: var(--border-strong); background: var(--surface-2); transform: translateY(-2px); }
+  .related-card .r-icon { width: 22px; height: 22px; display: grid; place-items: center; color: var(--text); }
+  .related-card .r-icon svg { width: 20px; height: 20px; }
+  .related-card .r-name { font-size: 13px; font-weight: 600; color: var(--text-mid); }
+  .related-card:hover .r-name { color: var(--text); }
+  .related-card.locked { opacity: 0.55; }
+  .related-card.locked:hover { transform: none; border-color: var(--border); background: var(--surface); }
+
+  /* 续费按钮 */
+  .renew-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; max-width: 320px; padding: 14px; border-radius: 999px; background: transparent; border: 1px solid var(--border-strong); color: var(--text); font-size: 14px; font-weight: 600; text-decoration: none; margin-bottom: 20px; cursor: pointer; transition: all .2s ease; }
+  .renew-btn:hover { background: rgba(128,128,128,0.12); border-color: var(--text); }
+
+  footer { position: relative; z-index: 1; text-align: center; padding: 40px 24px 90px; font-size: 12px; color: var(--text-dim); border-top: 1px solid var(--border); margin-top: 40px; }
+
+  /* 移动端底部导航 */
+  .bottom-nav { display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 120; background: var(--nav-bg); border-top: 1px solid var(--border); backdrop-filter: blur(18px); padding: 8px 0 calc(8px + env(safe-area-inset-bottom)); }
+  .bottom-nav-inner { display: flex; align-items: center; justify-content: space-around; max-width: 500px; margin: 0 auto; }
+  .bn-item { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 14px; border-radius: 12px; font-size: 10px; color: var(--text-dim); cursor: pointer; }
+  .bn-item.active { color: var(--text); }
+  .bn-item .bn-icon { width: 20px; height: 20px; display: grid; place-items: center; }
+  .bn-item .bn-icon svg { width: 20px; height: 20px; }
+  @media (max-width: 640px) {
+    .bottom-nav { display: block; }
+    .nav-wrap { display: none; }
+    main { padding-top: 90px; }
+    footer { padding-bottom: 100px; }
+  }
+
+  /* Toast */
+  #toast { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--text); color: var(--bg); padding: 10px 22px; border-radius: 999px; font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none; transition: all .3s ease; z-index: 99999; }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  @media (max-width: 640px) { #toast { bottom: 90px; } }
+
+  /* 访客预览 */
+  .guest-bar { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; margin-bottom: 28px; padding: 14px 18px; border-radius: 16px; background: var(--surface); border: 1px solid var(--border); font-size: 13px; color: var(--text-mid); }
+  .guest-bar .login-now { padding: 8px 18px; border-radius: 999px; background: var(--text); color: var(--bg); font-weight: 700; cursor: pointer; border: none; font-family: inherit; }
+
+  /* 禁用打印 */
+  @media print {
+    html, body { visibility: hidden !important; background: #fff !important; }
+    body * { visibility: hidden !important; display: none !important; }
+    #print-block { visibility: visible !important; display: block !important; position: fixed; inset: 0; z-index: 999999; background: #fff; color: #000; padding: 60px 24px; text-align: center; font-size: 16px; }
+  }
+  #print-block { display: none; }
+  .card-hot-badge {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ff375f, #ff9f0a);
+  color: #fff;
+  z-index: 2;
+  letter-spacing: 0.5px;
+}
+
+/* 背景不再是纯黑，加一层极淡的渐变 */
+body {
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 0%, rgba(255,55,95,0.06), transparent 70%),
+    radial-gradient(ellipse 60% 50% at 80% 100%, rgba(56,225,255,0.05), transparent 70%),
+    #050506;
+}
+.search-box { position: relative; }
+.search-history {
+  display: none;
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 6px;
+  z-index: 50;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+}
+.search-history.show { display: block; }
+.search-history-item {
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--text-mid);
+  cursor: pointer;
+}
+.search-history-item:hover { background: var(--surface-2); color: var(--text); }
+/* ===== 新增：#46 卡片微光扫过 ===== */
+.card { position: relative; overflow: hidden; }
+.card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(105deg, transparent 0%, rgba(255,255,255,0.12) 50%, transparent 100%);
+  transform: skewX(-20deg);
+  transition: left 0.6s ease;
+  pointer-events: none;
+  z-index: 3;
+}
+.card:hover::after { left: 140%; }
+html[data-theme="light"] .card::after {
+  background: linear-gradient(105deg, transparent 0%, rgba(0,0,0,0.06) 50%, transparent 100%);
+}
+
+/* ===== 新增：#2 热门角标 ===== */
+.card-hot-badge {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ff375f, #ff9f0a);
+  color: #fff;
+  z-index: 2;
+  letter-spacing: 0.5px;
+}
+
+/* ===== 新增：#20 搜索历史 ===== */
+.search-box { position: relative; }
+.search-history {
+  display: none;
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 6px;
+  z-index: 50;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+}
+.search-history.show { display: block; }
+.search-history-item {
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--text-mid);
+  cursor: pointer;
+}
+.search-history-item:hover { background: var(--surface-2); color: var(--text); }
+</style>
+</head>
+<body>
+
+<div id="print-block">该页面不允许打印。</div>
+<div id="watermark-layer"></div>
+<div id="debug-mask"><div><strong>检测到调试工具</strong>请关闭开发者工具后刷新页面继续。</div></div>
+<div id="frame-mask">该页面禁止被嵌入显示。</div>
+
+<!-- 开场页 -->
+<div id="intro-screen">
+  <div class="intro-glow-1"></div>
+  <div class="intro-glow-2"></div>
+  <div class="intro-logo-wrap">
+    <div class="intro-logo-ring"></div>
+    <div class="intro-logo-circle"><span class="intro-logo-letter">L</span></div>
+    <div class="intro-studio-name">乱流工作室</div>
+    <div class="intro-studio-sub">LUAN LIU STUDIO</div>
+  </div>
+  <div class="slider-wrap" id="sliderWrap">
+    <div class="slider-fill" id="sliderFill"></div>
+    <div class="slider-text" id="sliderText">滑动打开</div>
+    <div class="slider-thumb" id="sliderThumb">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+    </div>
+  </div>
+  <div class="slider-hint" id="sliderHint">SWIPE TO OPEN</div>
+  <div class="intro-opening" id="introOpening"><div class="intro-opening-text">正在进入…</div></div>
+</div>
+
+<!-- 登录页 -->
+<div id="login-screen">
+  <div class="intro-glow-1"></div>
+  <div class="intro-glow-2"></div>
+  <div class="login-card">
+    <div class="login-title">乱流工作室</div>
+    <div class="login-sub">请输入账号以继续</div>
+    <input type="email" id="login-user" class="login-input" placeholder="请输入邮箱/电话号码/username" autocomplete="off">
+    <input type="password" id="login-pass" class="login-input" placeholder="请输入密码" autocomplete="off">
+    <label class="login-remember"><input type="checkbox" id="remember-me"><span>记住我（1 天内免登录）</span></label>
+    <div id="login-error" class="login-error"></div>
+    <button class="login-btn" id="login-btn">登录</button>
+    <div class="login-guest" onclick="openGuestPreview()">先看看有哪些服务 →</div>
+    <div class="login-back" onclick="backToIntro()">← 返回开场</div>
+  </div>
+</div>
+
+<div class="bg-layer"><div class="bg-glow-1"></div><div class="bg-glow-2"></div><div class="bg-noise"></div></div>
+
+<!-- 导航 -->
+<div class="nav-wrap">
+  <nav class="nav">
+    <div class="nav-logo" onclick="tapHome()"><span class="mark">L</span><span>乱流工作室</span></div>
+    <a class="nav-link" onclick="tapHome()">服务</a>
+    <a class="nav-link" onclick="goView('view-profile')">个人主页</a>
+    <a class="nav-link" id="logout-btn" onclick="logout()">退出</a>
+    <button class="nav-theme" id="theme-btn" onclick="toggleTheme()" title="切换主题" aria-label="切换主题">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg>
+    </button>
+  </nav>
+</div>
+
+<main>
+
+  <!-- 访客预览页 -->
+  <section id="view-guest" class="view">
+    <div class="guest-bar">
+      <span>当前为访客预览，点击任意服务需先登录。</span>
+      <button class="login-now" onclick="showLoginFromGuest()">立即登录</button>
+    </div>
+    <section class="hero">
+      <div class="hero-eyebrow"><span class="dot"></span>LUAN LIU STUDIO · 访客预览</div>
+      <h1>我们提供的服务<br><span class="grad">登录后查看教程</span></h1>
+      <p>以下为乱流工作室全部服务与价格，登录后进入对应教程。</p>
+    </section>
+    <div class="section-head">
+      <h2>全部服务</h2>
+      <span id="guest-service-count">6 项</span>
+    </div>
+    <div class="grid" id="guest-service-grid"></div>
+    <div style="display:flex;justify-content:center;margin-top:34px;">
+      <button class="login-now" style="padding:14px 34px;border-radius:999px;font-size:15px;" onclick="showLoginFromGuest()">登录后使用全部服务</button>
+    </div>
+  </section>
+
+  <!-- 首页 -->
+  <section id="view-home" class="view active">
+    <div id="notice-bar">
+      <div class="notice-title">公告</div>
+      <div id="notice-content"></div>
+    </div>
+
+    <div id="expire-banner">
+      <span id="expire-banner-text">你的账号即将到期</span>
+      <button class="ex-btn" onclick="bannerRenew()">去续费</button>
+    </div>
+
+    <section class="hero">
+      <div class="hero-eyebrow"><span class="dot"></span>LUAN LIU STUDIO · 已登录</div>
+      <h1>欢迎回来<br><span class="grad">选择你的服务</span></h1>
+      <p>以下是你已开通的服务，点击卡片进入对应教程。</p>
+    </section>
+
+    <div class="user-bar">
+      <span class="dot"></span>
+      <span class="u-email" id="user-email" onclick="goView('view-profile')">—</span>
+      <span>·</span>
+      <span id="user-perms">—</span>
+      <span>·</span>
+      <span id="user-countdown">—</span>
+    </div>
+
+    <div class="install-row" id="install-row">
+      <button class="install-btn" id="install-btn" onclick="handleInstall()">
+        <span class="install-ic">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"></path><path d="M7 10l5 5 5-5"></path><path d="M5 21h14"></path></svg>
+        </span>
+        <span id="install-btn-text">安装 App 到主屏幕</span>
+      </button>
+    </div>
+
+    <div class="toolbar">
+      <div class="search-box">
+        <span class="s-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+        </span>
+        <input type="text" id="service-search" placeholder="搜索服务…" autocomplete="off">
+      </div>
+      <div class="filter-chips">
+        <div class="filter-chip active" data-filter="all" onclick="setFilter('all')">全部</div>
+        <div class="filter-chip" data-filter="owned" onclick="setFilter('owned')">已开通</div>
+        <div class="filter-chip" data-filter="locked" onclick="setFilter('locked')">未开通</div>
+      </div>
+    </div>
+
+    <div class="section-head">
+      <h2>我的服务</h2>
+      <span id="service-count">0 项</span>
+    </div>
+
+    <div class="grid" id="service-grid"></div>
+  </section>
+
+  <!-- 个人主页 -->
+  <section id="view-profile" class="view">
+    <div class="profile-wrap">
+      <div class="back-btn" onclick="goHome()">← 返回首页</div>
+      <div class="profile-head">
+        <div class="profile-avatar" id="profile-avatar">—</div>
+        <div class="profile-name" id="profile-name">—</div>
+        <div class="profile-sub">乱流工作室 · 账号个人主页</div>
+        <div class="profile-badge"><span class="dot"></span><span id="profile-status">已登录</span></div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-card">
+          <div class="info-label">账号邮箱</div>
+          <div class="info-value" id="info-email">—</div>
+        </div>
+        <div class="info-card">
+          <div class="info-label">账号前缀（@ 前）</div>
+          <div class="info-value" id="info-prefix">—</div>
+        </div>
+        <div class="info-card">
+          <div class="info-label">到期时间</div>
+          <div class="info-value" id="info-expire">—</div>
+        </div>
+        <div class="info-card">
+          <div class="info-label">剩余天数</div>
+          <div class="info-value" id="info-remain">—</div>
+        </div>
+        <div class="info-card">
+          <div class="info-label">本次登录有效期</div>
+          <div class="info-value" id="info-session">—</div>
+        </div>
+      </div>
+
+      <div class="profile-section-title">已开通服务</div>
+      <div class="perm-list" id="profile-perm-list"></div>
+
+      <div class="profile-section-title">最近访问</div>
+      <div class="recent-list" id="recent-list"></div>
+
+      <div class="action-row">
+        <a class="action-btn" href="#" onclick="goHome(); return false;">返回首页</a>
+        <a class="action-btn primary" href="#" onclick="copyPrefix(); return false;">复制账号前缀</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Roblox -->
+  <section id="view-roblox" class="view">
+    <div class="subpage" style="--sub-accent:#ff375f;">
+      <div class="back-btn" onclick="goHome()">← 返回首页</div>
+      <div id="rb-select" class="page-section active">
+        <div class="sub-title">Roblox <span class="accent">工具下载</span></div>
+        <div class="sub-tag">请选择设备系统</div>
+        <div class="sub-price">HK$30 <small>开通 / 续费</small></div>
+        <div class="system-buttons">
+          <div class="system-btn" onclick="rbShow('ios')">
+            <div class="sys-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z"></path><path d="M10 2c1 .5 2 2 2 5"></path></svg></div>
+            <div class="sys-name">iOS 专用</div>
+          </div>
+          <div class="system-btn" onclick="rbShow('android')">
+            <div class="sys-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="9" width="14" height="12" rx="3"></rect><path d="M8 9V6a4 4 0 0 1 8 0v3"></path><path d="M9 14h.01M15 14h.01"></path></svg></div>
+            <div class="sys-name">Android 专用</div>
+          </div>
+        </div>
+      </div>
+      <div id="rb-ios" class="page-section">
+        <div class="back-btn" style="align-self:flex-start;" onclick="rbShow('select')">← 返回选择</div>
+        <div class="sub-title">Delta <span class="accent">Executor</span></div>
+        <div class="sub-tag">iOS 专用</div>
+        <a href="#" class="direct-install-btn" onclick="rbDirect(event)">直装（Direct Install）</a>
+        <div class="divider"><span>或者手动下载安装</span></div>
+        <div class="manual-download-box">
+          <div class="manual-title">手动下载文件</div>
+          <div class="step"><div class="step-num">1</div><div class="step-text"><div class="step-label">下载配置文件</div><div class="step-sub">前往设置同意下载</div></div><a class="btn-dl" href="#" onclick="rbDownload('link1');return false;">下载</a></div>
+          <div class="step"><div class="step-num">2</div><div class="step-text"><div class="step-label">下载 AltStore</div><div class="step-sub">用于安装签名</div></div><a class="btn-dl" href="#" onclick="rbDownload('link2');return false;">下载</a></div>
+          <div class="step"><div class="step-num">3</div><div class="step-text"><div class="step-label">下载 Executor 安装包</div><div class="step-sub">下载 .ipa 文件</div></div><a class="btn-dl" href="#" onclick="rbDownload('link3');return false;">下载</a></div>
+        </div>
+        <section class="guide" data-guide="roblox">
+          <div class="guide-title">iOS 使用说明</div>
+          <div class="progress-wrap"><div class="progress-bar"><i></i></div><span class="progress-text">0/6</span></div>
+          <ol>
+            <li>第一个的配置文件请到<span class="hl">设置</span>找到下载了的配置文件然后同意下载。</li>
+            <li>下载第二个选项，点下载。</li>
+            <li>去<span class="hl">设置</span>，<span class="hl">通用</span>，<span class="hl">VPN与设备管理</span>同意下载那个 app。</li>
+            <li>下载第三个选项，也就是那个 ipa。</li>
+            <li>去 altstore，同意条款点右上角三个点。</li>
+            <li>点<span class="hl">导入</span>，选那个 ipa，然后点刚下的文件，最后点<span class="hl">安装</span>。</li>
+          </ol>
+          <div class="warning-box"><strong>安全提示</strong>若系统提示文件不安全，请勿继续安装并联系技术支持。</div>
+        </section>
+      </div>
+      <div id="rb-android" class="page-section">
+        <div class="back-btn" style="align-self:flex-start;" onclick="rbShow('select')">← 返回选择</div>
+        <div class="sub-title">Delta <span class="accent">Executor</span></div>
+        <div class="sub-tag">Android 专用</div>
+        <div class="manual-download-box">
+          <div class="manual-title">Android 下载</div>
+          <div class="step"><div class="step-num">1</div><div class="step-text"><div class="step-label">下载 Delta Executor</div><div class="step-sub">下载 .apk 安装包</div></div><a class="btn-dl" href="#" onclick="rbDownload('link_android');return false;">下载</a></div>
+        </div>
+        <section class="guide"><div class="guide-title">Android 使用说明</div><p>请先允许 <span class="hl">安装未知来源应用</span>，然后下载 APK 安装即可。</p></section>
+      </div>
+
+      <div class="faq-wrap">
+        <div class="faq-title">常见问题</div>
+        <details class="faq-item"><summary>直装失败怎么办？</summary><div class="faq-answer">直装依赖证书，证书可能过期或被吊销。失败时请使用下方手动安装方式（配置文件 + AltStore + IPA）。</div></details>
+        <details class="faq-item"><summary>证书失效是什么？</summary><div class="faq-answer">第三方直装使用的企业证书有时效，Apple 可能随时吊销。失效后直接装会提示无法安装，改用手动自签即可。</div></details>
+        <details class="faq-item"><summary>AltStore 7 天过期怎么续？</summary><div class="faq-answer">免费 Apple ID 签名的应用约 7 天过期，需重新连接电脑用 AltStore 续签，或打开 AltStore 后台刷新。</div></details>
+        <details class="faq-item"><summary>安装后打不开 / 闪退？</summary><div class="faq-answer">先确认是否已在 设置 → 通用 → VPN与设备管理 信任证书；若仍闪退，可能是版本不兼容或证书失效，请联系技术支持。</div></details>
+      </div>
+
+      <div class="changelog">
+        <div class="changelog-title">更新日志</div>
+        <div class="log-item"><span class="log-date">2026-06-28</span><span class="log-text">iOS 手动安装流程更新，新增 AltStore 7 天续签说明。</span></div>
+        <div class="log-item"><span class="log-date">2026-06-10</span><span class="log-text">Android 版 Delta Executor 更新至最新 APK。</span></div>
+      </div>
+
+      <div class="related">
+        <div class="related-title">相关服务</div>
+        <div class="related-grid">
+          <div class="related-card" onclick="goRelated('sign')"><span class="r-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M7 8h10M7 12h6"></path></svg></span><span class="r-name">签名工具合集</span></div>
+          <div class="related-card" onclick="goRelated('check')"><span class="r-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4-4"></path></svg></span><span class="r-name">二手苹果验机</span></div>
+        </div>
+      </div>
+
+      <a class="renew-btn" href="#" onclick="renew('roblox'); return false;">续费 / 购买 · HK$30</a>
+    </div>
+  </section>
+
+  <!-- 签名工具 -->
+  <section id="view-sign" class="view">
+    <div class="subpage" style="--sub-accent:#38e1ff;">
+      <div class="back-btn" onclick="goHome()">← 返回首页</div>
+      <div id="sign-terms" class="terms-card">
+        <div class="terms-title">签名工具合集 · 使用条款</div>
+        <ol class="terms-list">
+          <li>本页仅提供签名工具的下载与安装指导，不提供任何盗版或破解应用。</li>
+          <li>直装与电脑辅助均依赖第三方服务器或证书，若失效可能导致安装失败。</li>
+          <li>安装后提示“未受信任的企业级开发者”需手动信任证书，属正常流程。</li>
+          <li>因安装第三方 IPA 导致的设备问题、数据丢失或法律风险，本人不承担责任。</li>
+        </ol>
+        <div class="terms-actions">
+          <button class="terms-btn disagree" onclick="signDisagree()">不同意</button>
+          <button class="terms-btn agree" onclick="signAgree()">同意</button>
+        </div>
+        <div class="terms-msg" id="sign-msg"></div>
+      </div>
+      <div id="sign-main" class="page-section">
+        <div class="sub-title">签名 <span class="accent">工具合集</span></div>
+        <div class="sub-tag">请选择安装方式</div>
+        <div class="sub-price">HK$30 <small>开通 / 续费</small></div>
+        <div class="system-buttons">
+          <div class="system-btn" onclick="signShow('direct')">
+            <div class="sys-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"></rect><path d="M11 18h2"></path></svg></div>
+            <div class="sys-name">直装（手机）</div>
+          </div>
+          <div class="system-btn" onclick="signShow('pc')">
+            <div class="sys-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"></rect><path d="M8 20h8M12 16v4"></path></svg></div>
+            <div class="sys-name">电脑辅助</div>
+          </div>
+        </div>
+        <div id="sign-direct" class="page-section">
+          <div class="back-btn" style="align-self:flex-start;" onclick="signShow('main')">← 返回选择</div>
+          <div class="sub-title">轻松签 <span class="accent">直装</span></div>
+          <div class="sub-tag">iOS 专用</div>
+          <div class="manual-download-box"><div class="manual-title">第一步 · 下载并安装 DNS</div><div class="step"><div class="step-num">1</div><div class="step-text"><div class="step-label">DNS 描述文件</div><div class="step-sub">用于稳定 App</div></div><a class="btn-dl" href="#" onclick="signDownload('dns');return false;">下载</a></div></div>
+          <a href="#" class="direct-install-btn" onclick="signDirect(event)">直装轻松签</a>
+          <section class="guide" data-guide="sign-direct">
+            <div class="guide-title">安装步骤</div>
+            <div class="progress-wrap"><div class="progress-bar"><i></i></div><span class="progress-text">0/5</span></div>
+            <ol>
+              <li>先点上方下载 <span class="hl">DNS 描述文件</span>。</li>
+              <li>去 <span class="hl">设置 → 通用 → VPN与设备管理</span>，安装 DNS 并重启。</li>
+              <li>用 <span class="hl">Safari</span> 点「直装轻松签」→「安装」。</li>
+              <li>回桌面等下载完成，去设置信任证书。</li>
+              <li>打开轻松签 → 右上角 <span class="hl">三个点</span> → 导入 IPA → 安装。</li>
+            </ol>
+          </section>
+        </div>
+        <div id="sign-pc" class="page-section">
+          <div class="back-btn" style="align-self:flex-start;" onclick="signShow('main')">← 返回选择</div>
+          <div class="sub-title">电脑 <span class="accent">辅助</span></div>
+          <div class="sub-tag">请选择电脑系统</div>
+          <div class="system-buttons">
+            <div class="system-btn" onclick="signShow('win')">
+              <div class="sys-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"></rect><path d="M8 20h8M12 16v4"></path></svg></div>
+              <div class="sys-name">Windows</div>
+            </div>
+            <div class="system-btn" onclick="signShow('mac')">
+              <div class="sys-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z"></path><path d="M10 2c1 .5 2 2 2 5"></path></svg></div>
+              <div class="sys-name">macOS</div>
+            </div>
+          </div>
+        </div>
+        <div id="sign-win" class="page-section">
+          <div class="back-btn" style="align-self:flex-start;" onclick="signShow('pc')">← 返回选择</div>
+          <div class="sub-title">电脑 <span class="accent">签名工具</span></div>
+          <div class="sub-tag">Windows 专用</div>
+          <div class="manual-download-box">
+            <div class="manual-title">第一步 · 下载工具</div>
+            <div class="step"><div class="step-num">1</div><div class="step-text"><div class="step-label">AltStore</div><div class="step-sub">Windows 版</div></div><a class="btn-dl" href="#" onclick="signDownload('alt_win');return false;">下载</a></div>
+            <div class="step"><div class="step-num">2</div><div class="step-text"><div class="step-label">SideStore（iLoader）</div><div class="step-sub">Windows 版</div></div><a class="btn-dl" href="#" onclick="signDownload('iloader_win');return false;">下载</a></div>
+          </div>
+          <section class="guide" data-guide="sign-win">
+            <div class="guide-title">Windows 使用说明</div>
+            <div class="progress-wrap"><div class="progress-bar"><i></i></div><span class="progress-text">0/4</span></div>
+            <ol>
+              <li>下载并安装工具（AltStore 需先装 <span class="hl">iTunes</span>）。</li>
+              <li>用 <span class="hl">苹果官方数据线</span> 连接电脑和 iPhone，点信任。</li>
+              <li>拖入 IPA 输入 <span class="hl">Apple ID</span> 完成签名。</li>
+              <li>去 <span class="hl">VPN与设备管理</span> 信任证书，7 天过期需续签。</li>
+            </ol>
+          </section>
+        </div>
+        <div id="sign-mac" class="page-section">
+          <div class="back-btn" style="align-self:flex-start;" onclick="signShow('pc')">← 返回选择</div>
+          <div class="sub-title">电脑 <span class="accent">签名工具</span></div>
+          <div class="sub-tag">macOS 专用</div>
+          <div class="manual-download-box">
+            <div class="manual-title">第一步 · 下载工具</div>
+            <div class="step"><div class="step-num">1</div><div class="step-text"><div class="step-label">AltStore</div><div class="step-sub">macOS 版</div></div><a class="btn-dl" href="#" onclick="signDownload('alt_mac');return false;">下载</a></div>
+            <div class="step"><div class="step-num">2</div><div class="step-text"><div class="step-label">SideStore（iLoader）</div><div class="step-sub">macOS 版</div></div><a class="btn-dl" href="#" onclick="signDownload('iloader_mac');return false;">下载</a></div>
+          </div>
+          <section class="guide" data-guide="sign-mac">
+            <div class="guide-title">macOS 使用说明</div>
+            <div class="progress-wrap"><div class="progress-bar"><i></i></div><span class="progress-text">0/4</span></div>
+            <ol>
+              <li>下载并安装工具。</li>
+              <li>用 <span class="hl">苹果官方数据线</span> 连接电脑和 iPhone。</li>
+              <li>拖入 IPA 输入 <span class="hl">Apple ID</span> 签名。</li>
+              <li>信任证书，7 天过期需续签。</li>
+            </ol>
+          </section>
+        </div>
+      </div>
+
+      <div class="faq-wrap">
+        <div class="faq-title">常见问题</div>
+        <details class="faq-item"><summary>直装无法安装怎么办？</summary><div class="faq-answer">先装 DNS 描述文件并重启设备，再用 Safari 打开本页点直装。如果证书失效，改用电脑辅助方式。</div></details>
+        <details class="faq-item"><summary>7 天过期是什么？</summary><div class="faq-answer">免费 Apple ID 签名的应用 7 天后失效，需要重新签名续期。</div></details>
+        <details class="faq-item"><summary>AltStore 和 SideStore 选哪个？</summary><div class="faq-answer">AltStore 需电脑每 7 天续签；SideStore 配置后可免电脑续签。按需选择。</div></details>
+      </div>
+
+      <div class="changelog">
+        <div class="changelog-title">更新日志</div>
+        <div class="log-item"><span class="log-date">2026-06-25</span><span class="log-text">新增 SideStore（iLoader）Windows / macOS 下载。</span></div>
+        <div class="log-item"><span class="log-date">2026-06-12</span><span class="log-text">轻松签直装流程优化，补充 DNS 描述文件步骤。</span></div>
+      </div>
+
+      <div class="related">
+        <div class="related-title">相关服务</div>
+        <div class="related-grid">
+          <div class="related-card" onclick="goRelated('roblox')"><span class="r-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"></rect><path d="M9 9h6v6H9z"></path></svg></span><span class="r-name">Roblox 工具下载</span></div>
+          <div class="related-card" onclick="goRelated('check')"><span class="r-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4-4"></path></svg></span><span class="r-name">二手苹果验机</span></div>
+        </div>
+      </div>
+
+      <a class="renew-btn" href="#" onclick="renew('sign'); return false;">续费 / 购买 · HK$30</a>
+    </div>
+  </section>
+
+  <!-- 验机 -->
+  <section id="view-check" class="view">
+    <div class="subpage" style="--sub-accent:#34c759;">
+      <div class="back-btn" onclick="goHome()">← 返回首页</div>
+      <div id="check-terms" class="terms-card">
+        <div class="terms-title">二手苹果验机 · 使用条款</div>
+        <ol class="terms-list">
+          <li>仅供本人购买二手设备前自查，不构成交易担保。</li>
+          <li>仅对卖家允许检查的设备使用。</li>
+          <li>不涉及破解、绕锁、移除监管，仅指导识别状态。</li>
+          <li>交易纠纷本人不承担法律责任。</li>
+        </ol>
+        <div class="terms-actions">
+          <button class="terms-btn disagree" onclick="checkDisagree()">不同意</button>
+          <button class="terms-btn agree" onclick="checkAgree()">同意</button>
+        </div>
+        <div class="terms-msg" id="check-msg"></div>
+      </div>
+      <div id="check-main" class="page-section">
+        <div class="sub-title">二手苹果 <span class="accent">验机</span></div>
+        <div class="sub-tag">请选择电脑系统</div>
+        <div class="sub-price">HK$30 <small>开通 / 续费</small></div>
+        <div class="system-buttons">
+          <div class="system-btn" onclick="checkShow('win')">
+            <div class="sys-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"></rect><path d="M8 20h8M12 16v4"></path></svg></div>
+            <div class="sys-name">Windows</div>
+          </div>
+          <div class="system-btn" onclick="checkShow('mac')">
+            <div class="sys-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z"></path><path d="M10 2c1 .5 2 2 2 5"></path></svg></div>
+            <div class="sys-name">macOS</div>
+          </div>
+        </div>
+        <div id="check-win" class="page-section">
+          <div class="back-btn" style="align-self:flex-start;" onclick="checkShow('main')">← 返回选择</div>
+          <div class="sub-title">验机 <span class="accent">工具</span></div>
+          <div class="sub-tag">Windows 专用</div>
+          <div class="manual-download-box"><div class="manual-title">第一步 · 下载验机工具</div><div class="step"><div class="step-num">1</div><div class="step-text"><div class="step-label">验机工具</div><div class="step-sub">Windows 版</div></div><a class="btn-dl" href="#" onclick="checkDownload('win');return false;">下载</a></div></div>
+          <section class="guide" data-guide="check-win">
+            <div class="guide-title">验机步骤</div>
+            <div class="progress-wrap"><div class="progress-bar"><i></i></div><span class="progress-text">0/5</span></div>
+            <ol>
+              <li>下载并打开验机工具，用 <span class="hl">苹果官方数据线</span> 连接。</li>
+              <li>直到软件提示 <span class="hl">连接成功</span>。</li>
+              <li>点击「<span class="hl">查看设备详情</span>」或「<span class="hl">查看验机报告</span>」。</li>
+              <li><span class="hl">验机报告会给出设备评分</span>。</li>
+              <li>手动复核：当面 <span class="hl">抹掉设备并重新激活</span>，有激活锁/MDM/监管不要买。</li>
+            </ol>
+            <div class="warning-box"><strong>重要注意事项</strong>激活锁、MDM 锁、监管未解除的设备不要买，务必当面操作，不要提前付款。</div>
+          </section>
+        </div>
+        <div id="check-mac" class="page-section">
+          <div class="back-btn" style="align-self:flex-start;" onclick="checkShow('main')">← 返回选择</div>
+          <div class="sub-title">验机 <span class="accent">工具</span></div>
+          <div class="sub-tag">macOS 专用</div>
+          <div class="manual-download-box">
+            <div class="manual-title">第一步 · 下载验机工具</div>
+            <div class="step"><div class="step-num">1</div><div class="step-text"><div class="step-label">Apple Silicon 版</div><div class="step-sub">macOS arm64</div></div><a class="btn-dl" href="#" onclick="checkDownload('mac_arm');return false;">下载</a></div>
+            <div class="step"><div class="step-num">2</div><div class="step-text"><div class="step-label">Intel 版</div><div class="step-sub">macOS x64</div></div><a class="btn-dl" href="#" onclick="checkDownload('mac_intel');return false;">下载</a></div>
+          </div>
+          <section class="guide" data-guide="check-mac">
+            <div class="guide-title">验机步骤</div>
+            <div class="progress-wrap"><div class="progress-bar"><i></i></div><span class="progress-text">0/4</span></div>
+            <ol>
+              <li>下载并打开验机工具，用 <span class="hl">苹果官方数据线</span> 连接。</li>
+              <li>直到软件提示 <span class="hl">连接成功</span>。</li>
+              <li>查看设备详情或验机报告，<span class="hl">评分</span>判断状态。</li>
+              <li>手动复核：当面 <span class="hl">抹掉设备并重新激活</span>。</li>
+            </ol>
+            <div class="warning-box"><strong>重要注意事项</strong>激活锁、MDM 锁、监管未解除的设备不要买，务必当面操作。</div>
+          </section>
+        </div>
+      </div>
+
+      <div class="faq-wrap">
+        <div class="faq-title">常见问题</div>
+        <details class="faq-item"><summary>验机评分多少算正常？</summary><div class="faq-answer">一般 90 分以上表示外观和功能基本正常；低于 80 分建议谨慎，重点确认是否有拆修、换屏或电池更换。</div></details>
+        <details class="faq-item"><summary>抹掉重激活会丢数据吗？</summary><div class="faq-answer">会清空设备数据。验机时通常已经确定购买意向，建议确认价格后再让卖家抹掉；若设备不是你的，不要提前抹掉。</div></details>
+      </div>
+
+      <div class="changelog">
+        <div class="changelog-title">更新日志</div>
+        <div class="log-item"><span class="log-date">2026-06-20</span><span class="log-text">补充手动复核步骤，强调当面抹掉重激活。</span></div>
+        <div class="log-item"><span class="log-date">2026-06-05</span><span class="log-text">更新验机工具下载链接至最新版本。</span></div>
+      </div>
+
+      <div class="related">
+        <div class="related-title">相关服务</div>
+        <div class="related-grid">
+          <div class="related-card" onclick="goRelated('mdm')"><span class="r-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="9" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></span><span class="r-name">MDM 移除</span></div>
+          <div class="related-card" onclick="goRelated('sign')"><span class="r-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M7 8h10M7 12h6"></path></svg></span><span class="r-name">签名工具合集</span></div>
+        </div>
+      </div>
+
+      <a class="renew-btn" href="#" onclick="renew('check'); return false;">续费 / 购买 · HK$30</a>
+    </div>
+  </section>
+
+  <!-- MDM -->
+  <section id="view-mdm" class="view">
+    <div class="subpage" style="--sub-accent:#b49cff;">
+      <div class="back-btn" onclick="goHome()">← 返回首页</div>
+      <div id="mdm-terms" class="terms-card">
+        <div class="terms-title">MDM 移除 · 免责声明</div>
+        <ol class="terms-list">
+          <li><strong>收费性质：</strong>工具均为网络免费资源，所付费用仅为技术咨询与指导。</li>
+          <li><strong>合法拥有权：</strong>确认设备为本人合法拥有，不适用于遗失、被盗设备。</li>
+          <li><strong>非永久解除：</strong>仅绕过开机 MDM 画面，更新/抹掉/刷机后可能重现。</li>
+          <li><strong>不含激活锁：</strong>仅针对 MDM 画面，不含解除 Apple ID 激活锁。</li>
+          <li><strong>责任：</strong>仅提供操作指导，对数据遗失、系统异常不承担责任。</li>
+          <li><strong>退款：</strong>指导服务一经开始，费用概不退还。</li>
+        </ol>
+        <div class="terms-actions">
+          <button class="terms-btn disagree" onclick="mdmDisagree()">不同意</button>
+          <button class="terms-btn agree" onclick="mdmAgree()">同意</button>
+        </div>
+        <div class="terms-msg" id="mdm-msg"></div>
+      </div>
+      <div id="mdm-main" class="page-section">
+        <div class="sub-title">MDM <span class="accent">移除</span></div>
+        <div class="sub-tag">请选择电脑系统</div>
+        <div class="sub-price">HK$30 <small>开通 / 续费</small></div>
+        <div class="system-buttons">
+          <div class="system-btn" onclick="mdmShow('mac')">
+            <div class="sys-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z"></path><path d="M10 2c1 .5 2 2 2 5"></path></svg></div>
+            <div class="sys-name">macOS 专用</div>
+          </div>
+          <div class="system-btn" onclick="mdmShow('win')">
+            <div class="sys-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"></rect><path d="M8 20h8M12 16v4"></path></svg></div>
+            <div class="sys-name">Windows 专用</div>
+          </div>
+        </div>
+        <div id="mdm-mac" class="page-section">
+          <div class="back-btn" style="align-self:flex-start;" onclick="mdmShow('main')">← 返回选择</div>
+          <div class="sub-title">MDM <span class="accent">移除工具</span></div>
+          <div class="sub-tag">macOS 专用</div>
+          <div class="manual-download-box"><div class="manual-title">第一步 · 下载移除器</div><div class="step"><div class="step-num">1</div><div class="step-text"><div class="step-label">Hackt1vator_1.6.1.dmg</div><div class="step-sub">Mac 版 MDM 移除工具</div></div><a class="btn-dl" href="#" onclick="mdmDownload('mac');return false;">下载</a></div></div>
+          <section class="guide" data-guide="mdm-mac">
+            <div class="guide-title">macOS 使用说明</div>
+            <div class="progress-wrap"><div class="progress-bar"><i></i></div><span class="progress-text">0/4</span></div>
+            <ol>
+              <li>打开软件。</li>
+              <li>用 <span class="hl">苹果官方数据线</span> 连接电脑和装置。</li>
+              <li>直到软件提示 <span class="hl">连接成功</span>。</li>
+              <li>点击 <span class="hl">MDM</span> → <span class="hl">MDM activation</span>。</li>
+            </ol>
+            <div class="warning-box"><strong>十分重要的注意事项</strong>必须得先备份！</div>
+          </section>
+        </div>
+        <div id="mdm-win" class="page-section">
+          <div class="back-btn" style="align-self:flex-start;" onclick="mdmShow('main')">← 返回选择</div>
+          <div class="sub-title">MDM <span class="accent">移除工具</span></div>
+          <div class="sub-tag">Windows 专用</div>
+          <div class="manual-download-box"><div class="manual-title">第一步 · 下载移除器</div><div class="step"><div class="step-num">1</div><div class="step-text"><div class="step-label">Hackt1vatorSetup_1.6.1.msi</div><div class="step-sub">Windows 版 MDM 移除工具</div></div><a class="btn-dl" href="#" onclick="mdmDownload('win');return false;">下载</a></div></div>
+          <section class="guide" data-guide="mdm-win">
+            <div class="guide-title">Windows 使用说明</div>
+            <div class="progress-wrap"><div class="progress-bar"><i></i></div><span class="progress-text">0/4</span></div>
+            <ol>
+              <li>运行 <span class="hl">.msi</span> 安装。</li>
+              <li>打开软件，用 <span class="hl">苹果官方数据线</span> 连接电脑和装置。</li>
+              <li>直到软件提示 <span class="hl">连接成功</span>。</li>
+              <li>点击 <span class="hl">MDM</span> → <span class="hl">MDM activation</span>。</li>
+            </ol>
+            <div class="warning-box"><strong>十分重要的注意事项</strong>必须得先备份！</div>
+          </section>
+        </div>
+      </div>
+
+      <div class="faq-wrap">
+        <div class="faq-title">常见问题</div>
+        <details class="faq-item"><summary>为什么必须备份？</summary><div class="faq-answer">MDM 移除流程可能触发设备激活或数据变动，操作前先备份可避免数据丢失。</div></details>
+        <details class="faq-item"><summary>移除后还会再出现吗？</summary><div class="faq-answer">会。MDM 只是本地绕过，更新系统、抹掉设备或刷机后可能重新出现。</div></details>
+      </div>
+
+      <div class="changelog">
+        <div class="changelog-title">更新日志</div>
+        <div class="log-item"><span class="log-date">2026-06-18</span><span class="log-text">MDM 移除工具更新至 1.6.1，双系统同步。</span></div>
+        <div class="log-item"><span class="log-date">2026-06-01</span><span class="log-text">补充“非永久解除”免责声明与备份提醒。</span></div>
+      </div>
+
+      <div class="related">
+        <div class="related-title">相关服务</div>
+        <div class="related-grid">
+          <div class="related-card" onclick="goRelated('check')"><span class="r-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4-4"></path></svg></span><span class="r-name">二手苹果验机</span></div>
+          <div class="related-card" onclick="goRelated('sign')"><span class="r-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M7 8h10M7 12h6"></path></svg></span><span class="r-name">签名工具合集</span></div>
+        </div>
+      </div>
+
+      <a class="renew-btn" href="#" onclick="renew('mdm'); return false;">续费 / 购买 · HK$30</a>
+    </div>
+  </section>
+
+  <!-- 微信小号 -->
+  <section id="view-wechat" class="view">
+    <div class="subpage" style="--sub-accent:#4cd964;">
+      <div class="back-btn" onclick="goHome()">← 返回首页</div>
+      <div class="sub-title">微信 <span class="accent">小号教程</span></div>
+      <div class="sub-tag">8 步完成</div>
+      <div class="sub-price">HK$30 <small>开通 / 续费</small></div>
+      <div class="guide" style="margin-bottom:20px;">
+        <div class="guide-title">极其重要的注意事项</div>
+        <p style="color:#ffd699;">手机号和微信号解绑后，<span class="hl">必须先去【账号与安全】绑定苹果账号或邮件账号</span>，不然号登不进去！</p>
+      </div>
+      <section class="guide" data-guide="wechat">
+        <div class="guide-title">注册步骤</div>
+        <div class="progress-wrap"><div class="progress-bar"><i></i></div><span class="progress-text">0/8</span></div>
+        <ol>
+          <li>把朋友手机号绑定到自己微信号。</li>
+          <li>让朋友把手机号绑回他自己微信（你的手机号就空出来了）。</li>
+          <li>微信【设置】→ 最底部 →【切换账号】。</li>
+          <li>【添加账号】。</li>
+          <li>右下角【更多】。</li>
+          <li>【注册新账号】。</li>
+          <li>正常注册新小号。</li>
+          <li>需要验证时用另一台设备登录自己微信扫码。</li>
+        </ol>
+      </section>
+
+      <div class="faq-wrap">
+        <div class="faq-title">常见问题</div>
+        <details class="faq-item"><summary>注册提示需要辅助验证？</summary><div class="faq-answer">用另一台设备登录你的主微信，扫描验证码即可完成辅助验证。</div></details>
+        <details class="faq-item"><summary>解绑手机号后登不进去？</summary><div class="faq-answer">说明没有提前绑定苹果账号或邮箱。请尽快在【账号与安全】中补绑，否则无法通过手机号找回。</div></details>
+      </div>
+
+      <div class="changelog">
+        <div class="changelog-title">更新日志</div>
+        <div class="log-item"><span class="log-date">2026-06-22</span><span class="log-text">补充辅助验证方式与解绑后无法登录的提醒。</span></div>
+      </div>
+
+      <div class="related">
+        <div class="related-title">相关服务</div>
+        <div class="related-grid">
+          <div class="related-card" onclick="goRelated('roblox')"><span class="r-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"></rect><path d="M9 9h6v6H9z"></path></svg></span><span class="r-name">Roblox 工具下载</span></div>
+          <div class="related-card" onclick="goRelated('blox')"><span class="r-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c3 3 4.5 6 4.5 9a4.5 4.5 0 0 1-9 0c0-3 1.5-6 4.5-9z"></path><path d="M12 21v-6"></path></svg></span><span class="r-name">Blox Fruits 账号定制</span></div>
+        </div>
+      </div>
+
+      <a class="renew-btn" href="#" onclick="renew('wechat'); return false;">续费 / 购买 · HK$30</a>
+    </div>
+  </section>
+
+  <!-- Blox Fruits -->
+  <section id="view-blox" class="view">
+    <div class="subpage" style="--sub-accent:#ff9f0a;">
+      <div class="back-btn" onclick="goHome()">← 返回首页</div>
+      <div id="blox-terms" class="terms-card">
+        <div class="terms-title">Blox Fruits 账号定制 · 服务条款</div>
+        <ol class="terms-list">
+          <li>本服务为账号配置定制/代练，非账号买卖。</li>
+          <li>交付方式：改本人账号 或 交付新账号。</li>
+          <li>选新账号交付后所有权归客户，请及时改密码。</li>
+          <li>Roblox 官方禁止账号共享/代练/交易，封禁风险客户自担。</li>
+          <li>定制内容以确认清单为准（等级、拳法、种族、Beli）。</li>
+          <li>种族为 Human/Shark/Rabbit/Angel 的 V3 四选一；拳法不含血拳。</li>
+          <li>不涉及 Robux 交易、盗号、外挂或脚本。</li>
+        </ol>
+        <div class="terms-actions">
+          <button class="terms-btn disagree" onclick="bloxDisagree()">不同意</button>
+          <button class="terms-btn agree" onclick="bloxAgree()">同意</button>
+        </div>
+        <div class="terms-msg" id="blox-msg"></div>
+      </div>
+      <div id="blox-main" class="page-section">
+        <div class="sub-title">账号 <span class="accent">定制</span></div>
+        <div class="sub-tag">定制版 · 100</div>
+        <div class="sub-price">HK$150 <small>定制版</small></div>
+        <div class="manual-download-box">
+          <div class="manual-title">选择你的定制项</div>
+          <div class="step"><div class="step-num">1</div><div class="step-text"><div class="step-label">等级</div><div class="step-sub">选择目标等级</div><select class="opt-select" id="opt-level"><option value="">请选择</option><option>1500</option><option>2000</option><option>2400</option><option>满级</option></select></div></div>
+          <div class="step"><div class="step-num">2</div><div class="step-text"><div class="step-label">拳法</div><div class="step-sub">不含血拳</div><select class="opt-select" id="opt-style"><option value="">请选择</option><option>Godhuman</option><option>Electric Claw</option><option>Dragon Talon</option><option>Superhuman</option><option>其他（备注）</option></select></div></div>
+          <div class="step"><div class="step-num">3</div><div class="step-text"><div class="step-label">种族</div><div class="step-sub">V3 四选一</div><select class="opt-select" id="opt-race"><option value="">请选择</option><option>Human V3</option><option>Shark V3</option><option>Rabbit V3</option><option>Angel V3</option></select></div></div>
+          <div class="step"><div class="step-num">4</div><div class="step-text"><div class="step-label">Beli</div><div class="step-sub">填写数量</div><input class="opt-select" id="opt-beli" type="text" placeholder="例如 10000000" autocomplete="off"></div></div>
+        </div>
+        <section class="guide">
+          <div class="guide-title">套餐说明</div>
+          <p>当前套餐：<span class="hl">定制版 · 100</span></p>
+          <ol>
+            <li>定制版包含：等级、拳法、种族（V3 四选一）、Beli。</li>
+            <li>种族为 Human/Shark/Rabbit/Angel V3 四选一。</li>
+            <li>拳法不含血拳。</li>
+          </ol>
+          <button class="copy-btn" onclick="bloxCopy()">复制所有选项</button>
+          <div class="copy-hint" id="copy-hint">选好后点复制，再通过 <span class="hl">私信</span> 发给我即可。</div>
+          <div class="warning-box"><strong>重要注意事项</strong>非账号买卖；仅限本人合法账号；封号风险客户自担。拳法不含血拳，种族为 V3 四选一。</div>
+        </section>
+      </div>
+
+      <div class="faq-wrap">
+        <div class="faq-title">常见问题</div>
+        <details class="faq-item"><summary>会封号吗？</summary><div class="faq-answer">Roblox 官方禁止账号共享/代练/交易，存在封号风险，需自行承担。请仅使用本人合法账号。</div></details>
+        <details class="faq-item"><summary>可以改已选好的配置吗？</summary><div class="faq-answer">交付后不支持随意更改。下单前请确认好等级、拳法、种族和 Beli 数量。</div></details>
+      </div>
+
+      <div class="changelog">
+        <div class="changelog-title">更新日志</div>
+        <div class="log-item"><span class="log-date">2026-06-26</span><span class="log-text">定制选项说明更新，明确种族 V3 四选一与拳法不含血拳。</span></div>
+      </div>
+
+      <div class="related">
+        <div class="related-title">相关服务</div>
+        <div class="related-grid">
+          <div class="related-card" onclick="goRelated('roblox')"><span class="r-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"></rect><path d="M9 9h6v6H9z"></path></svg></span><span class="r-name">Roblox 工具下载</span></div>
+          <div class="related-card" onclick="goRelated('wechat')"><span class="r-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H7l-4 2 1.5-4.5A8 8 0 1 1 21 12z"></path></svg></span><span class="r-name">微信小号教程</span></div>
+        </div>
+      </div>
+
+      <a class="renew-btn" href="#" onclick="renew('blox'); return false;">续费 / 购买 · HK$150</a>
+    </div>
+  </section>
+
+</main>
+
+<footer>© 2026 乱流工作室 · LUAN LIU STUDIO</footer>
+
+<!-- 移动端底部导航 -->
+<div class="bottom-nav">
+  <div class="bottom-nav-inner">
+    <div class="bn-item active" onclick="tapHome()">
+      <span class="bn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 10v10h14V10"></path></svg></span>
+      <span>服务</span>
+    </div>
+    <div class="bn-item" onclick="goView('view-profile')">
+      <span class="bn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg></span>
+      <span>个人主页</span>
+    </div>
+    <div class="bn-item" onclick="toggleTheme()">
+      <span class="bn-icon" id="bn-theme-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg></span>
+      <span>主题</span>
+    </div>
+    <div class="bn-item" onclick="logout()">
+      <span class="bn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><path d="M16 17l5-5-5-5"></path><path d="M21 12H9"></path></svg></span>
+      <span>退出</span>
+    </div>
+  </div>
+</div>
+
+<!-- 未开通服务弹窗 -->
+<div class="modal-mask" id="locked-modal">
+  <div class="modal">
+    <div class="modal-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="9" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+    </div>
+    <div class="modal-title" id="locked-modal-title">未开通</div>
+    <div class="modal-desc" id="locked-modal-desc">该服务尚未开通，联系购买后即可使用。</div>
+    <div class="modal-actions">
+      <button class="modal-btn" onclick="closeLockedModal()">取消</button>
+      <button class="modal-btn primary" onclick="buyLocked()">联系购买</button>
+    </div>
+  </div>
+</div>
+
+<!-- 安装 App 引导弹窗 -->
+<div class="modal-mask" id="install-modal">
+  <div class="modal">
+    <div class="modal-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"></path><path d="M7 10l5 5 5-5"></path><path d="M5 21h14"></path></svg>
+    </div>
+    <div class="modal-title">安装到主屏幕</div>
+    <div class="modal-desc" id="install-modal-desc">按下面步骤操作，把乱流工作室加到主屏幕，像 App 一样打开。</div>
+    <div class="install-steps" id="install-steps"></div>
+    <div class="modal-actions">
+      <button class="modal-btn primary" onclick="closeInstallModal()">知道了</button>
+    </div>
+  </div>
+</div>
+
+<!-- 支付弹窗 -->
+<div class="modal-mask" id="pay-modal">
+  <div class="modal">
+    <div class="modal-title" id="pay-modal-title">续费 / 购买</div>
+    <div class="modal-desc" id="pay-modal-desc">使用支付宝扫码付款后，请私信发送你的账号邮箱。</div>
+    <div style="display:flex;justify-content:center;margin-bottom:20px;">
+      <img id="pay-modal-qr" src="" alt="支付宝收款码" style="width:200px;height:200px;border-radius:14px;border:1px solid var(--border);background:#fff;object-fit:contain;">
+    </div>
+    <div class="modal-actions">
+      <button class="modal-btn" onclick="closePayModal()">关闭</button>
+      <button class="modal-btn primary" onclick="copyPayEmail()">复制我的邮箱</button>
+    </div>
+  </div>
+</div>
+
+<!-- 请先登录弹窗 -->
+<div class="modal-mask" id="guest-login-modal">
+  <div class="modal">
+    <div class="modal-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>
+    </div>
+    <div class="modal-title" id="guest-login-title">请先登录</div>
+    <div class="modal-desc" id="guest-login-desc">该服务需要登录会员后才能查看。</div>
+    <div class="modal-actions">
+      <button class="modal-btn" onclick="closeGuestLoginModal()">取消</button>
+      <button class="modal-btn primary" onclick="goLoginFromGuest()">去登录</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  // ==========================================
+  // 链接 + 密钥
+  // ==========================================
+  const ACCOUNTS_URL = "https://raw.githubusercontent.com/luanliugongzuoshi/luanliuuer/main/accounts.txt";
+  const NOTICE_URL   = "https://raw.githubusercontent.com/luanliugongzuoshi/luanliuuer/main/notice.txt";
+  const RENEW_URL = "https://raw.githubusercontent.com/luanliugongzuoshi/luanliuuer/main/IMG_0973.jpeg";
+  const LUANLIU_KEY = "luanliu-2026-key";   // 必须和后台一致
+  const SESSION_KEY = "luanliu_session";
+  const LOGIN_LOCK_KEY = "luanliu_login_lock";
+  const STEP_PREFIX = "luanliu_steps_";
+  const RECENT_KEY = "luanliu_recent";
+  const THEME_KEY = "luanliu_theme";
+  const REMEMBER_DAYS = 1;
+
+  // ==========================================
+  // 服务定义（HKD）
+  // ==========================================
+  const SERVICE_META = {
+    roblox: { view: "view-roblox", title: "Roblox 工具下载", icon: "roblox", tag: "iOS / Android", price: 30, desc: "双端下载与安装教程，支持 iOS 直装与手动签名，Android 一键 APK。", color: "roblox" },
+    sign:   { view: "view-sign",   title: "签名工具合集",   icon: "sign",   tag: "直装 / 电脑辅助", price: 30, desc: "手机直装无需电脑，电脑辅助支持 Windows / macOS，多种工具按需选择。", color: "sign" },
+    check:  { view: "view-check",  title: "二手苹果验机",   icon: "check",  tag: "iPhone / iPad", price: 30, desc: "用验机工具查设备详情与评分，再手动复核激活锁、MDM 与监管状态。", color: "check" },
+    mdm:    { view: "view-mdm",    title: "MDM 移除",       icon: "mdm",    tag: "macOS / Windows", price: 30, desc: "远程管理锁移除教程，双系统支持，操作前务必先备份。", color: "mdm" },
+    wechat: { view: "view-wechat", title: "微信小号教程",   icon: "wechat", tag: "8 步完成", price: 30, desc: "辅助注册小号完整流程，关键注意事项标红提醒，避免号登不进。", color: "wechat" },
+    blox:   { view: "view-blox",   title: "Blox Fruits 账号定制", icon: "blox", tag: "定制版 100", price: 150, desc: "等级、拳法、种族 V3、Beli 按需定制，选好后一键复制清单私信下单。", color: "blox" }
+  };
+
+  const SERVICE_ICON_SVG = {
+    roblox: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"></rect><path d="M9 9h6v6H9z"></path></svg>',
+    sign:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M7 8h10M7 12h6"></path></svg>',
+    check:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4-4"></path></svg>',
+    mdm:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="9" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>',
+    wechat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H7l-4 2 1.5-4.5A8 8 0 1 1 21 12z"></path></svg>',
+    blox:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c3 3 4.5 6 4.5 9a4.5 4.5 0 0 1-9 0c0-3 1.5-6 4.5-9z"></path><path d="M12 21v-6"></path></svg>'
+  };
+
+  // ==========================================
+  // 防护
+  // ==========================================
+  (function() {
+    try {
+      if (window.top !== window.self) {
+        document.getElementById('frame-mask').classList.add('show');
+        document.documentElement.style.overflow = 'hidden';
+      }
+    } catch(e) {
+      document.getElementById('frame-mask').classList.add('show');
+    }
+  })();
+
+  ['copy','cut','paste','selectstart','dragstart'].forEach(evt => {
+    document.addEventListener(evt, e => {
+      e.preventDefault();
+      if (evt === 'copy') showToast('禁止复制内容');
+      return false;
+    }, { capture: true });
+  });
+  document.addEventListener('contextmenu', e => { e.preventDefault(); return false; });
+
+  document.addEventListener('keydown', e => {
+    const k = e.key.toLowerCase();
+    const ctrl = e.ctrlKey || e.metaKey;
+    if (e.key === 'F12') { e.preventDefault(); showToast('禁止打开开发者工具'); return false; }
+    if (ctrl && ['s','u','p'].includes(k)) { e.preventDefault(); showToast('禁止保存 / 查看源码 / 打印'); return false; }
+    if (ctrl && e.shiftKey && ['i','j','c'].includes(k)) { e.preventDefault(); showToast('禁止打开开发者工具'); return false; }
+    if (ctrl && k === 'a') { e.preventDefault(); return false; }
+  }, { capture: true });
+
+  function checkDevTools() {
+    const threshold = 160;
+    const wDiff = window.outerWidth - window.innerWidth;
+    const hDiff = window.outerHeight - window.innerHeight;
+    const mask = document.getElementById('debug-mask');
+    if (wDiff > threshold || hDiff > threshold) mask.classList.add('show');
+    else mask.classList.remove('show');
+  }
+  setInterval(checkDevTools, 800);
+
+  function blurContent() { document.body.classList.add('privacy-blur'); }
+  function unblurContent() { document.body.classList.remove('privacy-blur'); }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) blurContent(); else unblurContent();
+  });
+  window.addEventListener('blur', blurContent);
+  window.addEventListener('focus', unblurContent);
+
+  function renderWatermark(email) {
+    const layer = document.getElementById('watermark-layer');
+    if (!email) { layer.classList.remove('active'); layer.innerHTML = ''; return; }
+    const text = email + ' · 乱流工作室';
+    const cols = Math.max(3, Math.ceil(window.innerWidth / 260));
+    const rows = Math.max(3, Math.ceil(window.innerHeight / 180));
+    let html = '';
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const top = r * 180 + (c % 2 ? 70 : 0);
+        const left = c * 260 - 40;
+        html += `<div class="wm-item" style="top:${top}px;left:${left}px">${escapeHtml(text)}</div>`;
+      }
+    }
+    layer.innerHTML = html;
+    layer.classList.add('active');
+  }
+  window.addEventListener('resize', () => {
+    if (currentUser) renderWatermark(currentUser);
+  });
+
+  // ==========================================
+  // 主题
+  // ==========================================
+  function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    const icon = theme === 'light'
+      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>'
+      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg>';
+    const btn = document.getElementById('theme-btn');
+    const bnIcon = document.getElementById('bn-theme-icon');
+    if (btn) btn.innerHTML = icon;
+    if (bnIcon) bnIcon.innerHTML = icon;
+  }
+  function toggleTheme() {
+    const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+    const next = cur === 'light' ? 'dark' : 'light';
+    localStorage.setItem(THEME_KEY, next);
+    applyTheme(next);
+  }
+  function initTheme() {
+    const saved = localStorage.getItem(THEME_KEY);
+    applyTheme(saved === 'light' ? 'light' : 'dark');
+  }
+
+  // ==========================================
+  // 最近访问
+  // ==========================================
+  function recordRecent(viewId) {
+    if (!viewId || viewId === 'view-home' || viewId === 'view-profile' || viewId === 'view-guest') return;
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem(RECENT_KEY)) || []; } catch { list = []; }
+    list = list.filter(x => x.id !== viewId);
+    list.unshift({ id: viewId, t: Date.now() });
+    list = list.slice(0, 5);
+    localStorage.setItem(RECENT_KEY, JSON.stringify(list));
+  }
+  function renderRecent() {
+    const el = document.getElementById('recent-list');
+    if (!el) return;
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem(RECENT_KEY)) || []; } catch { list = []; }
+    if (!list.length) {
+      el.innerHTML = '<div class="recent-item" style="cursor:default;justify-content:center;color:var(--text-dim)">暂无最近访问</div>';
+      return;
+    }
+    el.innerHTML = list.map(item => {
+      const key = Object.keys(SERVICE_META).find(k => SERVICE_META[k].view === item.id);
+      if (!key) return '';
+      const meta = SERVICE_META[key];
+      const ago = Math.round((Date.now() - item.t) / 60000);
+      const timeStr = ago < 60 ? ago + ' 分钟前' : Math.round(ago / 60) + ' 小时前';
+      return `<div class="recent-item" onclick="goRelated('${key}')"><span class="r-left">${SERVICE_ICON_SVG[key] || ''}<span>${meta.title}</span></span><span class="recent-time">${timeStr}</span></div>`;
+    }).join('');
+  }
+
+  // ==========================================
+  // 开场页
+  // ==========================================
+  const intro = document.getElementById('intro-screen');
+  const loginScreen = document.getElementById('login-screen');
+  const sliderWrap = document.getElementById('sliderWrap');
+  const sliderThumb = document.getElementById('sliderThumb');
+  const sliderFill = document.getElementById('sliderFill');
+  const sliderText = document.getElementById('sliderText');
+  const introOpening = document.getElementById('introOpening');
+  const THUMB_SIZE = 52, PADDING = 4;
+  const maxSlide = () => sliderWrap.offsetWidth - THUMB_SIZE - PADDING * 2;
+  let startX = 0, currentX = 0, dragging = false, introOpened = false;
+
+  function setSliderPos(x) {
+    const max = maxSlide();
+    const clamped = Math.max(0, Math.min(max, x));
+    currentX = clamped;
+    sliderThumb.style.transform = `translateX(${clamped}px)`;
+    sliderFill.style.width = (THUMB_SIZE + clamped + PADDING * 2) + 'px';
+    sliderText.style.opacity = 1 - (clamped / max) * 1.2;
+  }
+  function resetSlider() {
+    dragging = false;
+    sliderThumb.style.transition = 'transform .3s cubic-bezier(.2,.8,.2,1)';
+    sliderFill.style.transition = 'width .3s cubic-bezier(.2,.8,.2,1)';
+    setSliderPos(0);
+    setTimeout(() => { sliderThumb.style.transition=''; sliderFill.style.transition=''; }, 320);
+  }
+  function openIntro() {
+    if (introOpened) return;
+    introOpened = true; dragging = false;
+    sliderThumb.style.transition = 'transform .25s ease';
+    sliderFill.style.transition = 'width .25s ease';
+    setSliderPos(maxSlide());
+    setTimeout(() => {
+      introOpening.classList.add('show');
+      document.querySelector('.intro-logo-wrap').classList.add('intro-fade');
+      sliderWrap.classList.add('intro-fade');
+      document.getElementById('sliderHint').classList.add('intro-fade');
+    }, 220);
+    setTimeout(() => {
+      intro.classList.add('hidden');
+      loginScreen.classList.add('active');
+      setTimeout(() => document.getElementById('login-user').focus(), 200);
+    }, 900);
+  }
+  function backToIntro() {
+    loginScreen.classList.remove('active');
+    intro.classList.remove('hidden');
+    introOpened = false;
+    introOpening.classList.remove('show');
+    document.querySelector('.intro-logo-wrap').classList.remove('intro-fade');
+    sliderWrap.classList.remove('intro-fade');
+    document.getElementById('sliderHint').classList.remove('intro-fade');
+    resetSlider();
+  }
+  function getClientX(e) {
+    if (e.touches && e.touches.length) return e.touches[0].clientX;
+    if (e.changedTouches && e.changedTouches.length) return e.changedTouches[0].clientX;
+    return e.clientX;
+  }
+  function onStart(e) { if (introOpened) return; dragging = true; startX = getClientX(e) - currentX; sliderThumb.style.transition='none'; sliderFill.style.transition='none'; if (e.cancelable) e.preventDefault(); }
+  function onMove(e) { if (!dragging || introOpened) return; setSliderPos(getClientX(e) - startX); if (e.cancelable) e.preventDefault(); }
+  function onEnd() { if (!dragging || introOpened) return; dragging = false; if (currentX >= maxSlide() * 0.85) openIntro(); else resetSlider(); }
+  sliderThumb.addEventListener('mousedown', onStart);
+  document.addEventListener('mousemove', onMove);
+  document.addEventListener('mouseup', onEnd);
+  sliderThumb.addEventListener('touchstart', onStart, { passive: false });
+  document.addEventListener('touchmove', onMove, { passive: false });
+  document.addEventListener('touchend', onEnd);
+
+  // ==========================================
+  // 加解密 + 账号加载
+  // ==========================================
+  let currentUser = null;
+  let currentPerms = [];
+  let currentExpire = "";
+  let currentFilter = "all";
+  let currentSearch = "";
+  let accountsCache = null, accountsFetchedAt = 0;
+  const CACHE_TTL = 60 * 1000;
+
+  const enc = new TextEncoder();
+  const dec = new TextDecoder();
+
+  function b64ToBytes(b64) {
+    const bin = atob(b64);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  async function getCryptoKey() {
+    const raw = await crypto.subtle.digest("SHA-256", enc.encode(LUANLIU_KEY));
+    return crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]);
+  }
+  async function decryptAccounts(blob) {
+    const parts = blob.trim().split(":");
+    if (parts.length !== 3 || parts[0] !== "v1") throw new Error("格式不对");
+    const iv = b64ToBytes(parts[1]);
+    const ct = b64ToBytes(parts[2]);
+    const key = await getCryptoKey();
+    const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ct);
+    const arr = JSON.parse(dec.decode(pt));
+    if (!Array.isArray(arr)) throw new Error("内容不是数组");
+    return arr;
+  }
+
+  async function fetchAccounts() {
+    const now = Date.now();
+    if (accountsCache && now - accountsFetchedAt < CACHE_TTL) return accountsCache;
+
+    const res = await fetch(ACCOUNTS_URL, { cache: "no-store" });
+    if (!res.ok) throw new Error("加载失败");
+    const text = (await res.text()).trim();
+
+    let list = [];
+    if (text.startsWith("v1:")) {
+      const arr = await decryptAccounts(text);
+      list = arr.map(a => ({
+        user: (a.email || "").trim(),
+        pass: (a.pass || "").trim(),
+        perms: (a.perms || []).join(","),
+        expire: (a.expire || "").trim()
+      })).filter(a => a.user && a.pass);
+    } else {
+      list = text.split("\n").map(l => l.trim()).filter(l => l && !l.startsWith("#"))
+        .map(l => {
+          const parts = l.split(":");
+          if (parts.length < 2) return null;
+          return {
+            user: parts[0].trim(),
+            pass: parts[1].trim(),
+            perms: (parts[2] || "").trim(),
+            expire: (parts[3] || "").trim()
+          };
+        }).filter(Boolean);
+    }
+
+    accountsCache = list;
+    accountsFetchedAt = now;
+    return list;
+  }
+
+  function parsePerms(permStr) {
+    const s = (permStr || "").toLowerCase();
+    if (s === "all") return Object.keys(SERVICE_META);
+    return s.split(",").map(x => x.trim()).filter(x => SERVICE_META[x]);
+  }
+
+  const HK_OFFSET = 8 * 60 * 60 * 1000;
+  function hkExpireMs(expireStr) {
+    if (!expireStr) return null;
+    const e = expireStr.toLowerCase();
+    if (e === "permanent" || e === "never") return null;
+    const m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(expireStr.trim());
+    if (!m) return null;
+    const y = parseInt(m[1], 10), mo = parseInt(m[2], 10), d = parseInt(m[3], 10);
+    return Date.UTC(y, mo - 1, d, 15, 59, 59, 999);
+  }
+  function isExpired(expireStr) {
+    const ms = hkExpireMs(expireStr);
+    if (ms === null) return false;
+    return Date.now() > ms;
+  }
+  function formatExpire(expireStr) {
+    if (!expireStr) return "永久";
+    const e = expireStr.toLowerCase();
+    if (e === "permanent" || e === "never") return "永久";
+    return expireStr + " 到期";
+  }
+  function getRemainDays(expireStr) {
+    const ms = hkExpireMs(expireStr);
+    if (ms === null) return null;
+    const nowHk = Date.now() + HK_OFFSET;
+    const todayHk = Math.floor(nowHk / 86400000) * 86400000;
+    const expireHk = Math.floor((ms + HK_OFFSET) / 86400000) * 86400000;
+    return Math.round((expireHk - todayHk) / 86400000);
+  }
+
+  function renderCountdown() {
+    const el = document.getElementById("user-countdown");
+    el.className = "";
+    const days = getRemainDays(currentExpire);
+    if (days === null) { el.innerText = "永久"; return; }
+    if (days < 0) { el.innerText = "已过期"; el.classList.add("danger"); return; }
+    if (days === 0) { el.innerText = "今天到期"; el.classList.add("warn"); return; }
+    el.innerText = "剩余 " + days + " 天到期";
+    if (days <= 7) el.classList.add("warn");
+  }
+
+  function renderExpireBanner() {
+    const banner = document.getElementById("expire-banner");
+    const text = document.getElementById("expire-banner-text");
+    if (!banner) return;
+    const days = getRemainDays(currentExpire);
+    if (days === null) { banner.classList.remove("active", "danger"); return; }
+    if (days < 0) {
+      banner.classList.add("active", "danger");
+      text.innerText = "你的账号已过期 " + Math.abs(days) + " 天，请尽快续费。";
+      return;
+    }
+    if (days <= 7) {
+      banner.classList.add("active");
+      banner.classList.remove("danger");
+      text.innerText = days === 0 ? "你的账号今天到期，请尽快续费。" : "你的账号将在 " + days + " 天后到期，可提前续费。";
+      return;
+    }
+    banner.classList.remove("active", "danger");
+  }
+  function bannerRenew() {
+    const first = currentPerms[0] || "roblox";
+    renew(first);
+  }
+
+  function getPrefix(email) {
+    if (!email) return "—";
+    const idx = email.indexOf("@");
+    return idx > 0 ? email.slice(0, idx) : email;
+  }
+
+  function renderProfile() {
+    if (!currentUser) return;
+    const prefix = getPrefix(currentUser);
+    document.getElementById("profile-avatar").innerText = prefix.slice(0, 2).toUpperCase();
+    document.getElementById("profile-name").innerText = prefix;
+    document.getElementById("info-email").innerText = currentUser;
+    document.getElementById("info-prefix").innerText = prefix;
+
+    const expireEl = document.getElementById("info-expire");
+    const remainEl = document.getElementById("info-remain");
+    const statusEl = document.getElementById("profile-status");
+    const days = getRemainDays(currentExpire);
+
+    if (days === null) {
+      expireEl.innerText = "永久";
+      remainEl.innerText = "永久";
+      remainEl.className = "info-value ok";
+      statusEl.innerText = "已登录";
+    } else if (days < 0) {
+      expireEl.innerText = formatExpire(currentExpire);
+      remainEl.innerText = "已过期";
+      remainEl.className = "info-value danger";
+      statusEl.innerText = "已过期";
+    } else if (days === 0) {
+      expireEl.innerText = formatExpire(currentExpire);
+      remainEl.innerText = "今天到期";
+      remainEl.className = "info-value warn";
+      statusEl.innerText = "已登录";
+    } else {
+      expireEl.innerText = formatExpire(currentExpire);
+      remainEl.innerText = "剩余 " + days + " 天";
+      remainEl.className = days <= 7 ? "info-value warn" : "info-value ok";
+      statusEl.innerText = "已登录";
+    }
+
+    const sessEl = document.getElementById("info-session");
+    const raw = localStorage.getItem(SESSION_KEY);
+    if (raw) {
+      try {
+        const data = JSON.parse(raw);
+        if (data && data.expireAt) {
+          const d = new Date(data.expireAt);
+          const hk = new Date(d.getTime() + HK_OFFSET);
+          const pad = n => String(n).padStart(2, '0');
+          sessEl.innerText = `${hk.getUTCFullYear()}-${pad(hk.getUTCMonth()+1)}-${pad(hk.getUTCDate())} ${pad(hk.getUTCHours())}:${pad(hk.getUTCMinutes())} (HK)`;
+        } else {
+          sessEl.innerText = "本次会话";
+        }
+      } catch { sessEl.innerText = "本次会话"; }
+    } else {
+      sessEl.innerText = "本次会话";
+    }
+
+    const allKeys = Object.keys(SERVICE_META);
+    document.getElementById("profile-perm-list").innerHTML = allKeys.map(k => {
+      const m = SERVICE_META[k];
+      const owned = currentPerms.includes(k);
+      return `<span class="perm-chip ${owned ? "" : "off"}"><span class="dot"></span>${m.title}${owned ? "" : "（未开通）"}</span>`;
+    }).join("");
+    window.__prefix = prefix;
+    renderRecent();
+  }
+
+  function copyPrefix() {
+    const prefix = window.__prefix || getPrefix(currentUser);
+    if (!prefix || prefix === "—") { showToast("未登录，无法复制"); return; }
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(prefix).then(() => showToast("已复制账号前缀：" + prefix)).catch(() => fallbackCopy(prefix));
+    } else fallbackCopy(prefix);
+  }
+  function fallbackCopy(text) {
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); showToast("已复制：" + text); }
+    catch(e) { showToast("复制失败"); }
+    document.body.removeChild(ta);
+  }
+
+  async function verifyLogin(username, password) {
+    try {
+      const list = await fetchAccounts();
+      const match = list.find(a => a.user === username && a.pass === password);
+      if (!match) return null;
+      if (isExpired(match.expire)) return { expired: true };
+      return { perms: parsePerms(match.perms), expire: match.expire };
+    } catch (e) { return null; }
+  }
+
+  const loginBtn = document.getElementById("login-btn");
+  const loginUser = document.getElementById("login-user");
+  const loginPass = document.getElementById("login-pass");
+  const loginError = document.getElementById("login-error");
+  const rememberMe = document.getElementById("remember-me");
+
+  function getLoginLock() {
+    try { return JSON.parse(localStorage.getItem(LOGIN_LOCK_KEY)) || { count: 0, until: 0 }; }
+    catch { return { count: 0, until: 0 }; }
+  }
+  function setLoginLock(obj) { localStorage.setItem(LOGIN_LOCK_KEY, JSON.stringify(obj)); }
+  function checkLockState() {
+    const lock = getLoginLock();
+    if (lock.until && Date.now() < lock.until) {
+      const sec = Math.ceil((lock.until - Date.now()) / 1000);
+      loginError.innerText = "尝试次数过多，请 " + sec + " 秒后再试";
+      loginBtn.disabled = true;
+      loginBtn.innerText = "已锁定";
+      setTimeout(() => { loginBtn.disabled = false; loginBtn.innerText = "登录"; loginError.innerText = ""; }, lock.until - Date.now());
+      return true;
+    }
+    return false;
+  }
+  function recordLoginFail() {
+    const lock = getLoginLock();
+    lock.count = (lock.count || 0) + 1;
+    if (lock.count >= 5) {
+      lock.until = Date.now() + 60 * 1000;
+      lock.count = 0;
+      setLoginLock(lock);
+      loginError.innerText = "连续失败 5 次，已锁定 1 分钟";
+    } else {
+      setLoginLock(lock);
+    }
+  }
+  function clearLoginFail() { setLoginLock({ count: 0, until: 0 }); }
+
+  function saveSession(user, perms, expire) {
+    const expireAt = Date.now() + REMEMBER_DAYS * 24 * 60 * 60 * 1000;
+    const data = { user, perms, expire, expireAt };
+    localStorage.setItem(SESSION_KEY, JSON.stringify(data));
+  }
+  function loadSession() {
+    try {
+      const raw = localStorage.getItem(SESSION_KEY);
+      if (!raw) return null;
+      const data = JSON.parse(raw);
+      if (!data || !data.expireAt || Date.now() > data.expireAt) { localStorage.removeItem(SESSION_KEY); return null; }
+      return data;
+    } catch { return null; }
+  }
+  function clearSession() { localStorage.removeItem(SESSION_KEY); }
+
+  async function handleLogin() {
+    if (checkLockState()) return;
+    const user = loginUser.value.trim();
+    const pass = loginPass.value;
+    loginError.innerText = "";
+    if (!user || !pass) { loginError.innerText = "请输入邮箱和密码"; return; }
+    loginBtn.disabled = true; loginBtn.innerText = "验证中…";
+    const result = await verifyLogin(user, pass);
+    loginBtn.disabled = false; loginBtn.innerText = "登录";
+    if (result && result.expired) {
+      loginError.innerText = "账号已过期，请联系续费";
+      return;
+    }
+    if (result && result.perms) {
+      clearLoginFail();
+      currentUser = user;
+      currentPerms = result.perms;
+      currentExpire = result.expire;
+      if (rememberMe.checked) saveSession(user, result.perms, result.expire);
+      else clearSession();
+      loginScreen.classList.add("hidden");
+      renderServices();
+      renderProfile();
+      renderExpireBanner();
+      renderWatermark(user);
+      goHome();
+      loadNotice();
+    } else {
+      recordLoginFail();
+      if (!getLoginLock().until) loginError.innerText = "邮箱或密码错误，或会话已过期";
+      loginPass.value = "";
+      loginPass.focus();
+    }
+  }
+  loginBtn.addEventListener("click", handleLogin);
+  loginPass.addEventListener("keypress", e => { if (e.key === "Enter") handleLogin(); });
+  loginUser.addEventListener("keypress", e => { if (e.key === "Enter") loginPass.focus(); });
+
+  // ==========================================
+  // 访客预览
+  // ==========================================
+  function renderGuestPreview() {
+    const grid = document.getElementById("guest-service-grid");
+    const allKeys = Object.keys(SERVICE_META);
+    document.getElementById("guest-service-count").innerText = allKeys.length + " 项";
+    grid.innerHTML = allKeys.map(k => {
+      const m = SERVICE_META[k];
+      return `
+        <a class="card" data-c="${m.color}" onclick="guestClickService('${k}')">
+          <div class="card-top">
+            <div class="card-icon">${SERVICE_ICON_SVG[m.icon] || ''}</div>
+            <div class="card-tag">${m.tag}</div>
+          </div>
+          <h3>${m.title}</h3>
+          <p>${m.desc}</p>
+          <div class="card-price">HK$${m.price} <small>起</small></div>
+          <div class="card-arrow">登录后查看 →</div>
+        </a>`;
+    }).join("");
+  }
+
+  function openGuestPreview() {
+    loginScreen.classList.remove("active");
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById('view-guest').classList.add('active');
+    renderGuestPreview();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function guestClickService(key) {
+    const m = SERVICE_META[key];
+    document.getElementById("guest-login-title").innerText = "请先登录 · " + m.title;
+    document.getElementById("guest-login-desc").innerText = "该服务价格 HK$" + m.price + "，登录会员后即可查看教程与下载。";
+    document.getElementById("guest-login-modal").classList.add("show");
+  }
+  function closeGuestLoginModal() {
+    document.getElementById("guest-login-modal").classList.remove("show");
+  }
+  function goLoginFromGuest() {
+    closeGuestLoginModal();
+    loginScreen.classList.remove("hidden");
+    loginScreen.classList.add("active");
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    setTimeout(() => document.getElementById('login-user').focus(), 200);
+  }
+  function showLoginFromGuest() {
+    loginScreen.classList.remove("hidden");
+    loginScreen.classList.add("active");
+    setTimeout(() => document.getElementById('login-user').focus(), 200);
+  }
+  document.getElementById("guest-login-modal").addEventListener("click", e => {
+    if (e.target.id === "guest-login-modal") closeGuestLoginModal();
+  });
+
+  // ==========================================
+  // 首页搜索 / 筛选
+  // ==========================================
+  function setFilter(f) {
+    currentFilter = f;
+    document.querySelectorAll('.filter-chip').forEach(c => c.classList.toggle('active', c.dataset.filter === f));
+    renderServices();
+  }
+  document.getElementById("service-search").addEventListener("input", e => {
+    currentSearch = e.target.value.trim().toLowerCase();
+    renderServices();
+  });
+
+  function renderServices() {
+    document.getElementById("user-email").innerText = currentUser || "—";
+    const names = currentPerms.map(k => SERVICE_META[k].title).join("、");
+    document.getElementById("user-perms").innerText = names || "未开通任何服务";
+    renderCountdown();
+    renderExpireBanner();
+    document.getElementById("service-count").innerText = currentPerms.length + " 项";
+
+    const grid = document.getElementById("service-grid");
+    const allKeys = Object.keys(SERVICE_META);
+    let filtered = allKeys.filter(k => {
+      const m = SERVICE_META[k];
+      const owned = currentPerms.includes(k);
+      if (currentFilter === "owned" && !owned) return false;
+      if (currentFilter === "locked" && owned) return false;
+      if (currentSearch && !(m.title.toLowerCase().includes(currentSearch) || m.desc.toLowerCase().includes(currentSearch) || m.tag.toLowerCase().includes(currentSearch))) return false;
+      return true;
+    });
+
+    if (!filtered.length) {
+      grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--text-dim);font-size:14px;padding:40px 0;">没有匹配的服务</div>';
+      return;
+    }
+
+    grid.innerHTML = filtered.map(k => {
+      const m = SERVICE_META[k];
+      const owned = currentPerms.includes(k);
+      const iconSvg = SERVICE_ICON_SVG[m.icon] || '';
+      if (owned) {
+        return `
+          <a class="card" data-c="${m.color}" onclick="goView('${m.view}')">
+            <div class="card-top">
+              <div class="card-icon">${iconSvg}</div>
+              <div class="card-tag">${m.tag}</div>
+            </div>
+            <h3>${m.title}</h3>
+            <p>${m.desc}</p>
+            <div class="card-price">HK$${m.price} <small>续费价</small></div>
+            <div class="card-arrow">查看教程 →</div>
+          </a>`;
+      } else {
+        return `
+          <a class="card locked" data-c="${m.color}" onclick="openLockedModal('${k}')">
+            <div class="card-lock-badge">未开通</div>
+            <div class="card-top">
+              <div class="card-icon">${iconSvg}</div>
+              <div class="card-tag">未开通</div>
+            </div>
+            <h3>${m.title}</h3>
+            <p>${m.desc}</p>
+            <div class="card-price">HK$${m.price} <small>开通价</small></div>
+            <div class="card-arrow">未开通 · 查看详情</div>
+          </a>`;
+      }
+    }).join("");
+  }
+
+  // ==========================================
+  // 相关服务权限校验 + 视图兜底
+  // ==========================================
+  function goRelated(key) {
+    if (!SERVICE_META[key]) return;
+    if (!currentPerms.includes(key)) {
+      openLockedModal(key);
+      return;
+    }
+    goView(SERVICE_META[key].view);
+  }
+
+  let lockedKey = null;
+  function openLockedModal(key) {
+    const m = SERVICE_META[key];
+    if (!m) return;
+    lockedKey = key;
+    document.getElementById("locked-modal-title").innerText = m.title + " · 未开通";
+    document.getElementById("locked-modal-desc").innerText = m.desc + "\n\n价格 HK$" + m.price + "，开通后即可查看完整教程与下载。";
+    document.getElementById("locked-modal").classList.add("show");
+  }
+  function closeLockedModal() {
+    document.getElementById("locked-modal").classList.remove("show");
+    lockedKey = null;
+  }
+  function buyLocked() {
+    const key = lockedKey;
+    closeLockedModal();
+    renew(key);
+  }
+  document.getElementById("locked-modal").addEventListener("click", e => {
+    if (e.target.id === "locked-modal") closeLockedModal();
+  });
+
+  // ==========================================
+  // 支付弹窗
+  // ==========================================
+  function renew(service) {
+    const m = SERVICE_META[service];
+    const title = m ? m.title : service;
+    const price = m ? m.price : "";
+    const modal = document.getElementById("pay-modal");
+    if (!modal) return;
+    document.getElementById("pay-modal-title").innerText = "续费 / 购买 · " + title;
+    document.getElementById("pay-modal-desc").innerText =
+      "支付宝扫码付款 HK$" + price + "，付完请私信发送你的账号邮箱，我会为你开通 / 续期。";
+    const img = document.getElementById("pay-modal-qr");
+    if (img) img.src = RENEW_URL;
+    modal.classList.add("show");
+  }
+  function closePayModal() {
+    document.getElementById("pay-modal").classList.remove("show");
+  }
+  function copyPayEmail() {
+    const email = currentUser || "";
+    if (!email) { showToast("未登录"); return; }
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(email).then(() => showToast("已复制邮箱：" + email)).catch(() => fallbackCopy(email));
+    } else fallbackCopy(email);
+  }
+  document.getElementById("pay-modal").addEventListener("click", e => {
+    if (e.target.id === "pay-modal") closePayModal();
+  });
+
+  // ==========================================
+  // 安装 App
+  // ==========================================
+  let deferredInstallPrompt = null;
+  let isInstalled = false;
+
+  function isStandalone() {
+    return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  }
+  function updateInstallUI() {
+    const btn = document.getElementById('install-btn');
+    const text = document.getElementById('install-btn-text');
+    if (!btn || !text) return;
+    if (isStandalone() || isInstalled) {
+      btn.classList.add('installed');
+      btn.onclick = null;
+      text.innerText = '已安装到主屏幕';
+      return;
+    }
+    text.innerText = deferredInstallPrompt ? '一键安装 App' : '安装 App 到主屏幕';
+  }
+  function handleInstall() {
+    if (isStandalone() || isInstalled) return;
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      deferredInstallPrompt.userChoice.then(choice => {
+        if (choice.outcome === 'accepted') {
+          isInstalled = true;
+          updateInstallUI();
+          showToast('已添加到主屏幕');
+        }
+        deferredInstallPrompt = null;
+      });
+      return;
+    }
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const isAndroid = /android/i.test(navigator.userAgent);
+    const steps = isIOS
+      ? [
+          '点击 Safari 底部的「分享」按钮',
+          '在菜单里找到「添加到主屏幕」',
+          '点右上角「添加」，桌面就会出现图标'
+        ]
+      : isAndroid
+        ? [
+            '点击浏览器右上角「⋮」菜单',
+            '选择「安装应用」或「添加到主屏幕」',
+            '确认添加，桌面就会出现图标'
+          ]
+        : [
+            '点击浏览器地址栏右侧的「安装」图标',
+            '或菜单里的「安装应用 / 添加到桌面」',
+            '确认后桌面就会出现图标'
+          ];
+    document.getElementById('install-steps').innerHTML = steps
+      .map((s, i) => `<div class="install-step"><span class="n">${i + 1}</span><span class="t">${s}</span></div>`)
+      .join('');
+    document.getElementById('install-modal').classList.add('show');
+  }
+  function closeInstallModal() {
+    document.getElementById('install-modal').classList.remove('show');
+  }
+  document.getElementById('install-modal')?.addEventListener('click', e => {
+    if (e.target.id === 'install-modal') closeInstallModal();
+  });
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    updateInstallUI();
+  });
+  window.addEventListener('appinstalled', () => {
+    isInstalled = true;
+    deferredInstallPrompt = null;
+    updateInstallUI();
+    showToast('安装成功，已添加到主屏幕');
+  });
+
+  // ==========================================
+  // 教程步骤勾选进度
+  // ==========================================
+  function initGuideProgress() {
+    document.querySelectorAll('.guide[data-guide]').forEach(guide => {
+      const key = guide.getAttribute('data-guide');
+      const ol = guide.querySelector('ol');
+      if (!ol) return;
+      const items = ol.querySelectorAll('li');
+      if (!items.length) return;
+      const wrap = guide.querySelector('.progress-wrap');
+      const bar = wrap ? wrap.querySelector('.progress-bar > i') : null;
+      const text = wrap ? wrap.querySelector('.progress-text') : null;
+
+      let saved = [];
+      try { saved = JSON.parse(localStorage.getItem(STEP_PREFIX + key)) || []; } catch { saved = []; }
+
+      function update() {
+        const doneCount = Array.from(items).filter(li => li.classList.contains('done')).length;
+        if (bar) bar.style.width = (items.length ? (doneCount / items.length * 100) : 0) + '%';
+        if (text) text.innerText = doneCount + '/' + items.length;
+      }
+
+      items.forEach((li, idx) => {
+        li.classList.add('step-check');
+        const chk = document.createElement('span');
+        chk.className = 'chk';
+        chk.textContent = '✓';
+        li.appendChild(chk);
+        if (saved.includes(idx)) li.classList.add('done');
+        li.addEventListener('click', (e) => {
+          e.preventDefault();
+          li.classList.toggle('done');
+          const doneIdx = [];
+          items.forEach((item, i) => { if (item.classList.contains('done')) doneIdx.push(i); });
+          localStorage.setItem(STEP_PREFIX + key, JSON.stringify(doneIdx));
+          update();
+        });
+      });
+      update();
+    });
+  }
+
+  // ==========================================
+  // 公告
+  // ==========================================
+  async function loadNotice() {
+    try {
+      const res = await fetch(NOTICE_URL, { cache: "no-store" });
+      if (!res.ok) return;
+      const text = (await res.text()).trim();
+      if (!text) return;
+      const lines = text.split("\n").map(l => l.trim()).filter(Boolean);
+      if (lines.length === 0) return;
+      document.getElementById("notice-content").innerHTML = lines.map(l => "• " + escapeHtml(l)).join("<br>");
+      document.getElementById("notice-bar").classList.add("active");
+    } catch (e) {}
+  }
+  function escapeHtml(s) {
+    return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.innerText = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("show"), 2000);
+  }
+
+  function logout() {
+    clearSession();
+    currentUser = null;
+    currentPerms = [];
+    currentExpire = "";
+    document.getElementById("notice-bar").classList.remove("active");
+    document.getElementById("expire-banner").classList.remove("active", "danger");
+    renderWatermark("");
+    loginScreen.classList.remove("hidden");
+    loginScreen.classList.add("active");
+    loginUser.value = "";
+    loginPass.value = "";
+    loginError.innerText = "";
+    goHome();
+  }
+
+  function goView(id) {
+    const key = Object.keys(SERVICE_META).find(k => SERVICE_META[k].view === id);
+    if (key && !currentPerms.includes(key)) {
+      openLockedModal(key);
+      return;
+    }
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    if (id === 'view-profile') renderProfile();
+    if (id !== 'view-home' && id !== 'view-profile' && id !== 'view-guest') recordRecent(id);
+    document.querySelectorAll('.bn-item').forEach(b => b.classList.remove('active'));
+    if (id === 'view-home') document.querySelectorAll('.bn-item')[0]?.classList.add('active');
+    if (id === 'view-profile') document.querySelectorAll('.bn-item')[1]?.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function goHome() {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById('view-home').classList.add('active');
+    document.querySelectorAll('.bn-item').forEach((b, i) => b.classList.toggle('active', i === 0));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function tapHome() {
+    const homeActive = document.getElementById('view-home').classList.contains('active');
+    if (homeActive) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      goHome();
+    }
+  }
+
+  function rbShow(w) { document.querySelectorAll('#view-roblox .page-section').forEach(p=>p.classList.remove('active')); if(w==='select')document.getElementById('rb-select').classList.add('active'); if(w==='ios')document.getElementById('rb-ios').classList.add('active'); if(w==='android')document.getElementById('rb-android').classList.add('active'); }
+  const rbLinks = { link1:"https://youquzhushou.cn/DNS.mobileconfig", link2:"itms-services:///?action=download-manifest&url=https://qm.esgin.cn/qsq/neizhi/1.plist", link3:"https://github.com/luanliugongzuoshi/LuanLiuStudioRBLX.ipa/releases/download/IPA/Delta-2.748.1526.2.ipa", link_android:"https://delta.filenetwork.vip/file/Delta-2.748.1526-02.apk", link_plist:"https://delta.bz/manifest.plist" };
+  function rbDownload(k){ window.open(rbLinks[k], "_blank"); showToast("已开始下载"); }
+  function rbDirect(e){ e.preventDefault(); window.location.href = "itms-services://?action=download-manifest&url=" + encodeURIComponent(rbLinks.link_plist); showToast("正在跳转直装…"); }
+
+  const signLinks = { dns:"https://youquzhushou.cn/DNS.mobileconfig", alt_win:"https://cdn.altstore.io/file/altstore/altinstaller.zip", alt_mac:"https://cdn.altstore.io/file/altstore/altserver.zip", iloader_win:"https://github.com/nab138/iloader/releases/latest/download/iloader-windows-x64.msi", iloader_mac:"https://github.com/nab138/iloader/releases/latest/download/iloader-darwin-universal.dmg", plist:"https://qm.esgin.cn/qsq/neizhi/11.plist" };
+  function signDownload(k){ window.open(signLinks[k], "_blank"); showToast("已开始下载"); }
+  function signDirect(e){ e.preventDefault(); window.location.href = "itms-services://?action=download-manifest&url=" + encodeURIComponent(signLinks.plist); showToast("正在跳转直装…"); }
+  function signAgree(){ document.getElementById('sign-terms').style.display='none'; document.getElementById('sign-main').classList.add('active'); }
+  function signDisagree(){ document.getElementById('sign-msg').innerText = "您必须同意以上所有条款才能继续。"; }
+  function signShow(w){ document.querySelectorAll('#sign-main .page-section').forEach(p=>p.classList.remove('active')); if(w==='main')document.getElementById('sign-main').classList.add('active'); if(w==='direct')document.getElementById('sign-direct').classList.add('active'); if(w==='pc')document.getElementById('sign-pc').classList.add('active'); if(w==='win')document.getElementById('sign-win').classList.add('active'); if(w==='mac')document.getElementById('sign-mac').classList.add('active'); }
+
+  const checkLinks = { win:"https://d-app6.i4.cn/i4tools/V9/9.22/i4Tools_v9.22.032_Setup_x64.exe", mac_arm:"https://d-updater.i4.cn/i4tools9/download/macos/arm64/i4Tools_v9.13.005_arm64.dmg", mac_intel:"https://d-updater.i4.cn/i4tools9/download/macos/x64/i4Tools_v9.13.005_x64.dmg" };
+  function checkDownload(k){ window.open(checkLinks[k], "_blank"); showToast("已开始下载"); }
+  function checkAgree(){ document.getElementById('check-terms').style.display='none'; document.getElementById('check-main').classList.add('active'); }
+  function checkDisagree(){ document.getElementById('check-msg').innerText = "您必须同意以上所有条款才能继续。"; }
+  function checkShow(w){ document.querySelectorAll('#check-main .page-section').forEach(p=>p.classList.remove('active')); if(w==='main')document.getElementById('check-main').classList.add('active'); if(w==='win')document.getElementById('check-win').classList.add('active'); if(w==='mac')document.getElementById('check-mac').classList.add('active'); }
+
+  const mdmLinks = { mac:"https://release-assets.githubusercontent.com/github-production-release-asset/622646032/9bad1dd5-8122-478b-bdd8-87b6cd98dcc8?rscd=attachment%3B+filename%3DHackt1vator_1.6.1.dmg&rsct=application%2Foctet-stream", win:"https://release-assets.githubusercontent.com/github-production-release-asset/622646032/c78dc9b8-4f96-4451-8cfb-fda0abc23d4c?rscd=attachment%3B+filename%3DHackt1vatorSetup_1.6.1.msi&rsct=application%2Foctet-stream" };
+  function mdmDownload(k){ window.open(mdmLinks[k], "_blank"); showToast("已开始下载"); }
+  function mdmAgree(){ document.getElementById('mdm-terms').style.display='none'; document.getElementById('mdm-main').classList.add('active'); }
+  function mdmDisagree(){ document.getElementById('mdm-msg').innerText = "您必须同意以上所有条款才能继续。"; }
+  function mdmShow(w){ document.querySelectorAll('#mdm-main .page-section').forEach(p=>p.classList.remove('active')); if(w==='main')document.getElementById('mdm-main').classList.add('active'); if(w==='mac')document.getElementById('mdm-mac').classList.add('active'); if(w==='win')document.getElementById('mdm-win').classList.add('active'); }
+
+  function bloxAgree(){ document.getElementById('blox-terms').style.display='none'; document.getElementById('blox-main').classList.add('active'); }
+  function bloxDisagree(){ document.getElementById('blox-msg').innerText = "您必须同意以上所有条款才能继续。"; }
+  function bloxCopy() {
+    function val(id){ const el = document.getElementById(id); return el.value ? el.value : "未选择"; }
+    const text = "【Blox Fruits 账号定制 · 定制版 100】\n1. 等级：" + val("opt-level") + "\n2. 拳法：" + val("opt-style") + "\n3. 种族：" + val("opt-race") + "\n4. Beli：" + val("opt-beli");
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => { document.getElementById("copy-hint").innerHTML = '已复制！请通过 <span class="hl">私信</span> 发给我。'; showToast("已复制到剪贴板"); }).catch(() => fallbackCopy(text));
+    else fallbackCopy(text);
+  }
+
+  function initAll() {
+    initTheme();
+    initGuideProgress();
+    updateInstallUI();
+    renderGuestPreview();
+    const sess = loadSession();
+    if (sess) {
+      currentUser = sess.user;
+      currentPerms = sess.perms;
+      currentExpire = sess.expire;
+      intro.classList.add('hidden');
+      loginScreen.classList.add('hidden');
+      loginScreen.classList.remove('active');
+      renderServices();
+      renderProfile();
+      renderExpireBanner();
+      renderWatermark(currentUser);
+      goHome();
+      loadNotice();
+    }
+  }
+
+  window.addEventListener('load', () => {
+    initAll();
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+  });
+</script>
+<script src="https://trtc.io/knocket-sdk/sdk.js?identifier=393eae966c5cd94f4a&v=1797323269068" async></script>
+
+</body>
+</html>
